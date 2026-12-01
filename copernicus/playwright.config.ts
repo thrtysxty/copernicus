@@ -23,7 +23,9 @@ export default defineConfig({
     },
     {
       name: 'functional',
-      testMatch: ['**/workflow.test.ts', '**/onboarding.test.ts', '**/debug.test.ts', '**/settings.test.ts', '**/navigation.test.ts', '**/hub-ipc.test.ts', '**/critical-path.test.ts'],
+      // core-loop.spec.ts is the Plan -> Delegate -> Review flagship suite (IDE-04);
+      // it was generated but never matched by any project, so it never ran.
+      testMatch: ['**/workflow.test.ts', '**/onboarding.test.ts', '**/debug.test.ts', '**/settings.test.ts', '**/navigation.test.ts', '**/hub-ipc.test.ts', '**/critical-path.test.ts', '**/core-loop.spec.ts'],
       retries: 2,
     },
     {

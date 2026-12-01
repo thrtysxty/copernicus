@@ -42,9 +42,10 @@ export function register(win: BrowserWindow, deps: IpcHandlerDeps) {
   ipcMain.handle('terminal:spawn', (_e, { command, cwd, label, id }: { command: string; cwd: string; label: string; id?: string }) => handleIpc('terminal:spawn', [{ command, cwd, label, id }], async () => {
     const termId = id || `term-${Date.now()}`
     const resolvedCwd = assertSafePath(cwd)
-    if (win) {
-      win.webContents.send('terminal:spawn', { id: termId, label, ephemeral: true })
-      ptyManager.createEphemeral(termId, command, resolvedCwd, win)
+    const targetWin = win && !win.isDestroyed() ? win : BrowserWindow.getAllWindows()[0]
+    if (targetWin) {
+      targetWin.webContents.send('terminal:spawn', { id: termId, label, ephemeral: true })
+      ptyManager.createEphemeral(termId, command, resolvedCwd, targetWin)
     }
     return termId
   }))

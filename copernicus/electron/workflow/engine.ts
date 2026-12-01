@@ -134,6 +134,7 @@ export class WorkflowEngine {
     } catch { /* lspManager not yet available — safe to ignore */ }
 
     this.context.set('__workflowId', graph.id);
+    this.context.set('__workflowRunId', `wfrun_${Date.now()}`);
     this.currentTurn = 0;
     this.snapshotManager?.beginRun()
     graph.nodes.forEach(n => this.nodeStatuses.set(n.id, { status: 'idle' }));
@@ -142,6 +143,35 @@ export class WorkflowEngine {
     if (triggerNode?.data) {
       const td = triggerNode.data as TriggerNodeData;
       if (td.storyId) this.context.set('__storyId', String(td.storyId));
+    }
+
+    // Hydrate story markdown and per-card provider/model routing into workflow context
+    const activeStoryId = this.context.get('storyId') || this.context.get('__storyId');
+    if (activeStoryId && this.services?.storiesManager) {
+      this.context.set('__storyId', activeStoryId);
+      this.context.set('storyId', activeStoryId);
+      try {
+        const storyContent = this.services.storiesManager.getStoryContent(activeStoryId);
+        if (storyContent) {
+          this.context.set('__storyContent', storyContent);
+        }
+        const storyRecord = this.services.stateLedger.getStoryById(activeStoryId);
+        if (storyRecord?.title && !this.context.get('storyTitle')) {
+          this.context.set('storyTitle', storyRecord.title);
+        }
+        const assigned = storyRecord?.assigned_to?.trim();
+        if (assigned && assigned !== '(unassigned)' && assigned !== 'human' && assigned.includes(':')) {
+          const colonIdx = assigned.indexOf(':');
+          const cardProvider = assigned.slice(0, colonIdx).trim();
+          const cardModel = assigned.slice(colonIdx + 1).trim();
+          if (cardProvider && cardModel) {
+            this.context.set('__cardProvider', cardProvider);
+            this.context.set('__cardModel', cardModel);
+          }
+        }
+      } catch (e) {
+        log.warn(`[WorkflowEngine] Could not hydrate story ${activeStoryId}:`, e);
+      }
     }
 
     try {
@@ -166,7 +196,26 @@ export class WorkflowEngine {
           continue;
         }
 
-        await this.executeNode(node, callback);
+        const feedsExitCodeGate = graph.edges.some((e) => {
+          if (e.source !== node.id) return false;
+          const target = graph.nodes.find((n) => n.id === e.target);
+          return target?.type === 'decision' && (target.data as any)?.variant === 'exit-code-gate';
+        });
+
+        try {
+          await this.executeNode(node, callback);
+        } catch (nodeErr: unknown) {
+          if (feedsExitCodeGate) {
+            const msg = nodeErr instanceof Error ? nodeErr.message : String(nodeErr);
+            this.context.set('__lastOutput', msg);
+            if (!this.context.get('__lastExitCode') || this.context.get('__lastExitCode') === '0') {
+              this.context.set('__lastExitCode', '1');
+            }
+            log.warn(`[WorkflowEngine] Node ${node.id} exited non-zero; routing to exit-code-gate decision node.`);
+          } else {
+            throw nodeErr;
+          }
+        }
 
         if (node.type === 'decision') {
           const branch = this.context.get(node.id) ?? 'Yes';
@@ -380,107 +429,235 @@ export class WorkflowEngine {
     }
   }
 
+  private buildWorkspaceTools(): any[] {
+    return [
+      {
+        type: 'function',
+        function: {
+          name: 'list_files',
+          description: 'List files and directories inside the active project workspace.',
+          parameters: {
+            type: 'object',
+            properties: {
+              dir: { type: 'string', description: 'Relative directory path inside workspace (default ".")' },
+            },
+          },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'read_file',
+          description: 'Read a text file from the active project workspace.',
+          parameters: {
+            type: 'object',
+            required: ['file_path'],
+            properties: {
+              file_path: { type: 'string', description: 'Relative path inside workspace (e.g. "package.json")' },
+            },
+          },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'write_file',
+          description: 'Create or overwrite a file in the active project workspace (automatically creates parent directories).',
+          parameters: {
+            type: 'object',
+            required: ['file_path', 'content'],
+            properties: {
+              file_path: { type: 'string', description: 'Relative path inside workspace (e.g. "src/game/types.ts")' },
+              content: { type: 'string', description: 'Complete file content to write' },
+            },
+          },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'patch_file',
+          description: 'Surgically replace an exact substring in an existing workspace file without rewriting the entire file.',
+          parameters: {
+            type: 'object',
+            required: ['file_path', 'target', 'replacement'],
+            properties: {
+              file_path: { type: 'string', description: 'Relative path inside workspace' },
+              target: { type: 'string', description: 'Exact existing text to find and replace' },
+              replacement: { type: 'string', description: 'Replacement text' },
+            },
+          },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'run_command',
+          description: 'Run a build, typecheck, or test shell command inside the active project workspace.',
+          parameters: {
+            type: 'object',
+            required: ['command'],
+            properties: {
+              command: { type: 'string', description: 'Shell command (e.g. "npx tsc --noEmit" or "npm run build")' },
+            },
+          },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: RECALL_MEMORY_TOOL.name,
+          description: RECALL_MEMORY_TOOL.description,
+          parameters: RECALL_MEMORY_TOOL.input_schema || RECALL_MEMORY_TOOL.parameters,
+        },
+      },
+    ];
+  }
+
+  private async executeWorkspaceTool(
+    nodeId: string,
+    toolName: string,
+    args: Record<string, any>
+  ): Promise<string> {
+    if (!this.services) return 'Error: ENGINE_SERVICES_NOT_INJECTED';
+    const rootPath = this.services.fsManager.getRootPath();
+    if (!rootPath) return 'Error: No workspace root set';
+
+    const resolveSafe = (rel: string) => {
+      const target = path.resolve(rootPath, rel || '.');
+      const normalizedRoot = path.resolve(rootPath);
+      if (target !== normalizedRoot && !target.startsWith(normalizedRoot + path.sep)) {
+        throw new Error(`Path escapes workspace root: ${rel}`);
+      }
+      return target;
+    };
+
+    try {
+      let result = '';
+      if (toolName === 'list_files') {
+        const fs = require('node:fs');
+        const dirPath = resolveSafe(String(args.dir || '.'));
+        const entries = fs.readdirSync(dirPath, { withFileTypes: true })
+          .filter((e: any) => e.name !== 'node_modules' && e.name !== '.git')
+          .map((e: any) => (e.isDirectory() ? `${e.name}/` : e.name));
+        result = entries.join('\n') || '(empty directory)';
+      } else if (toolName === 'read_file') {
+        const target = resolveSafe(String(args.file_path || args.path || ''));
+        result = this.services.fsManager.readFile(target).slice(0, 48000);
+      } else if (toolName === 'write_file') {
+        const fs = require('node:fs');
+        const target = resolveSafe(String(args.file_path || args.path || ''));
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        await this.services.fsManager.writeFile(target, String(args.content ?? ''));
+        result = `WROTE ${path.relative(rootPath, target)} (${String(args.content ?? '').length} bytes)`;
+      } else if (toolName === 'patch_file') {
+        const target = resolveSafe(String(args.file_path || args.path || ''));
+        const current = this.services.fsManager.readFile(target);
+        const findStr = String(args.target ?? '');
+        const replStr = String(args.replacement ?? '');
+        if (!findStr || !current.includes(findStr)) {
+          result = `PATCH_NOT_FOUND in ${path.relative(rootPath, target)}: target snippet not found`;
+        } else {
+          const updated = current.replace(findStr, replStr);
+          await this.services.fsManager.writeFile(target, updated);
+          result = `PATCHED ${path.relative(rootPath, target)} (${updated.length} bytes)`;
+        }
+      } else if (toolName === 'run_command') {
+        const cmd = String(args.command || '').trim();
+        try {
+          const out = await this.runShell(cmd);
+          result = `EXIT 0\n${out.slice(0, 8000)}`;
+        } catch (err: any) {
+          result = `EXIT ${this.context.get('__lastExitCode') ?? '1'}\n${(err?.message || String(err)).slice(0, 8000)}`;
+        }
+      } else if (toolName === 'recall_memory') {
+        const executor = new ToolExecutor();
+        const projectId = this.services.stateLedger.getProjectByPath(rootPath)?.id ?? 'default';
+        result = await executor.execute('recall_memory', args, { projectId, bankId: `workflow:node:${nodeId}` });
+      } else {
+        result = `Unknown tool: ${toolName}`;
+      }
+
+      this.services.stateLedger.logEvent(
+        'WORKFLOW_TOOL_CALL',
+        `${nodeId}:${toolName}`,
+        { tool: toolName, args: { ...args, content: args.content ? `[${String(args.content).length} chars]` : undefined }, ok: true },
+        `workflow:${nodeId}`
+      );
+      return result;
+    } catch (err: any) {
+      const msg = err?.message || String(err);
+      this.services.stateLedger.logEvent(
+        'WORKFLOW_TOOL_CALL',
+        `${nodeId}:${toolName}:ERROR`,
+        { tool: toolName, error: msg },
+        `workflow:${nodeId}`
+      );
+      return `Tool error (${toolName}): ${msg}`;
+    }
+  }
+
   private async dispatchAgent(node: WFNode): Promise<string> {
     if (!this.services) throw new Error('ENGINE_SERVICES_NOT_INJECTED');
 
-    const { authManager } = this.services;
+    const { authManager, stateLedger } = this.services;
     const d = node.data as import('./types').AgentNodeData;
 
     if (d.useWorktree && this.services?.worktreeManager) {
-      const branch = `agent-${node.id}-${Date.now()}`
+      const branch = `agent-${node.id}-${Date.now()}`;
       const wt = await this.services.worktreeManager.create(
         branch,
         this.context.get('__storyId') ?? null,
         node.id,
         d.mergeMode ?? 'gated'
-      )
-      this.context.set('__worktreePath', wt.worktreePath)
-      this.context.set('__worktreeBranch', branch)
+      );
+      this.context.set('__worktreePath', wt.worktreePath);
+      this.context.set('__worktreeBranch', branch);
     }
 
-    const apiKey = authManager.getApiKey(d.provider);
-    if (!apiKey && d.provider !== 'ollama' && d.provider !== 'ollama-anthropic') {
-      throw new Error(`AUTH_MISSING:${d.provider}`);
+    // Honor per-card or per-node provider/model overrides (model switching!)
+    const nodeOverrideProvider = this.context.get(`nodeProvider:${node.id}`) || this.context.get('__cardProvider');
+    const nodeOverrideModel = this.context.get(`nodeModel:${node.id}`) || this.context.get('__cardModel');
+    let activeProvider = nodeOverrideProvider || d.provider;
+    let activeModel = nodeOverrideModel || d.modelId;
+
+    let apiKey = authManager.getApiKey(activeProvider);
+    if (!apiKey && activeProvider !== 'ollama' && activeProvider !== 'ollama-anthropic') {
+      const fallbacks: Array<[string, string]> = [
+        ['groq', 'openai/gpt-oss-120b'],
+        ['openrouter', 'openrouter/free'],
+        ['nvidia', 'nvidia/nemotron-3.5-lightning-30b-a3b'],
+      ];
+      for (const [fbProv, fbModel] of fallbacks) {
+        const fbKey = authManager.getApiKey(fbProv);
+        if (fbKey) {
+          stateLedger.logEvent(
+            'WORKFLOW_MODEL_SWITCH',
+            `Node ${node.id} switched ${activeProvider}/${activeModel} -> ${fbProv}/${fbModel} (missing key)`,
+            { nodeId: node.id, from: `${activeProvider}/${activeModel}`, to: `${fbProv}/${fbModel}` },
+            'workflow'
+          );
+          activeProvider = fbProv;
+          activeModel = fbModel;
+          apiKey = fbKey;
+          break;
+        }
+      }
+    }
+    if (!apiKey && activeProvider !== 'ollama' && activeProvider !== 'ollama-anthropic') {
+      throw new Error(`AUTH_MISSING:${activeProvider}`);
     }
 
     const task = this.interpolate(d.task ?? '');
     const systemPrompt = d.systemPrompt || `You are a ${d.persona ?? 'helpful assistant'}.`;
+    const workflowId = this.context.get('__workflowId') ?? 'unknown';
+    const workflowRunId = this.context.get('__workflowRunId') ?? `wfrun_${Date.now()}`;
+    const sessionId = this.context.get('__storyId') || workflowRunId;
 
-    let tools: any[] | undefined = undefined;
-    if (node.role && ['executor', 'researcher', 'planner'].includes(node.role)) {
-      tools = [RECALL_MEMORY_TOOL];
-    }
-
-    if (d.provider === 'anthropic') {
-      const body: any = {
-        model: d.modelId,
-        max_tokens: d.maxTokens ?? 2048,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: task }],
-      };
-      if (tools && tools.length > 0) {
-        body.tools = tools;
-      }
-      
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey ?? '',
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
-      });
-      if (!res.ok) throw new Error(`Anthropic error ${res.status}`);
-      const json = await res.json() as any;
-      
-      let output = json.content?.[0]?.text ?? '';
-      
-      // Handle potential tool calls
-      if (json.stop_reason === 'tool_use' && json.content) {
-        const toolUse = json.content.find((c: any) => c.type === 'tool_use');
-        if (toolUse && toolUse.name === 'recall_memory') {
-          const executor = new ToolExecutor();
-          const rootPath = this.services.fsManager.getRootPath();
-          const projectId = rootPath ? (this.services.stateLedger.getProjectByPath(rootPath)?.id ?? 'default') : 'default';
-          const bankId = `workflow:node:${node.id}`;
-          const toolResult = await executor.execute(toolUse.name, toolUse.input, { projectId, bankId });
-          
-          const followUpBody = {
-            ...body,
-            messages: [
-              { role: 'user', content: task },
-              { role: 'assistant', content: json.content },
-              { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolUse.id, content: toolResult }] }
-            ]
-          };
-          const followUpRes = await fetch('https://api.anthropic.com/v1/messages', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-api-key': apiKey ?? '',
-              'anthropic-version': '2023-06-01',
-            },
-            body: JSON.stringify(followUpBody),
-            signal: AbortSignal.timeout(120_000),
-          });
-          if (!followUpRes.ok) throw new Error(`Anthropic tool follow-up error ${followUpRes.status}`);
-          const followUpJson = await followUpRes.json() as any;
-          output = followUpJson.content?.[0]?.text ?? '';
-        }
-      }
-      
-      if (d.outputChannel === 'file' && d.outputFile) {
-        this.services.fsManager.writeFile(d.outputFile, output);
-      }
-      return output;
-    }
-
-    if (d.provider === 'ollama-anthropic') {
+    if (activeProvider === 'ollama-anthropic') {
       const { dispatchOllamaAnthropic } = await import('../llm/providers/ollama-anthropic');
       return await dispatchOllamaAnthropic({
-        modelId: d.modelId,
+        modelId: activeModel,
         systemPrompt,
         task,
         maxTokens: d.maxTokens,
@@ -488,90 +665,150 @@ export class WorkflowEngine {
       });
     }
 
-    // All other providers use OpenAI-compatible /chat/completions
-    const baseUrl = this.resolveBaseUrl(d.provider);
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+    const tools = this.buildWorkspaceTools();
+    const messages: any[] = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: task },
+    ];
 
-    const body: any = {
-      model: d.modelId,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user',   content: task },
-      ],
-      temperature: d.temperature ?? 0.7,
-      max_tokens: d.maxTokens ?? 2048,
+    const maxTurns = 14;
+    let finalOutput = '';
+    let writeCount = 0;
+    let nudgedForWrite = false;
+    const providerChain: Array<{ provider: string; model: string }> = [
+      { provider: activeProvider, model: activeModel },
+      { provider: 'nvidia', model: 'nvidia/nemotron-3.5-lightning-30b-a3b' },
+      { provider: 'groq', model: 'openai/gpt-oss-120b' },
+      { provider: 'openrouter', model: 'openrouter/free' },
+    ].filter((entry, idx, arr) =>
+      arr.findIndex(e => e.provider === entry.provider && e.model === entry.model) === idx &&
+      (entry.provider === 'ollama' || Boolean(authManager.getApiKey(entry.provider)))
+    );
+
+    const callWithFailover = async (reqMessages: any[], turnNum: number): Promise<{ json: any; provider: string; model: string; latencyMs: number }> => {
+      let lastErr = '';
+      for (let attempt = 0; attempt < 2; attempt++) {
+        for (const candidate of providerChain) {
+          const candKey = authManager.getApiKey(candidate.provider);
+          const candBase = this.resolveBaseUrl(candidate.provider);
+          const candHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (candKey) candHeaders['Authorization'] = `Bearer ${candKey}`;
+          if (candidate.provider === 'openrouter') {
+            candHeaders['HTTP-Referer'] = 'https://copernicus.ide';
+            candHeaders['X-Title'] = 'COPERNICUS IDE';
+          }
+          if (candidate.provider !== activeProvider || candidate.model !== activeModel) {
+            stateLedger.logEvent(
+              'WORKFLOW_MODEL_SWITCH',
+              `Node ${node.id} turn ${turnNum}: ${activeProvider}/${activeModel} -> ${candidate.provider}/${candidate.model}`,
+              { nodeId: node.id, from: `${activeProvider}/${activeModel}`, to: `${candidate.provider}/${candidate.model}`, attempt },
+              'workflow'
+            );
+          }
+          const t0 = Date.now();
+          try {
+            const res = await fetch(`${candBase}/chat/completions`, {
+              method: 'POST',
+              headers: candHeaders,
+              body: JSON.stringify({
+                model: candidate.model,
+                messages: reqMessages,
+                tools,
+                tool_choice: 'auto',
+                temperature: d.temperature ?? 0.2,
+                max_tokens: d.maxTokens ?? 8192,
+              }),
+              signal: AbortSignal.timeout(120_000),
+            });
+            const latencyMs = Date.now() - t0;
+            if (res.ok) {
+              const json = await res.json() as any;
+              activeProvider = candidate.provider;
+              activeModel = candidate.model;
+              return { json, provider: candidate.provider, model: json.model || candidate.model, latencyMs };
+            }
+            const errText = await res.text();
+            lastErr = `${candidate.provider} (${candidate.model}) HTTP ${res.status}: ${errText.slice(0, 240)}`;
+            log.warn(`[WorkflowEngine] ${lastErr}`);
+          } catch (err: any) {
+            lastErr = `${candidate.provider} (${candidate.model}) error: ${err?.message || String(err)}`;
+            log.warn(`[WorkflowEngine] ${lastErr}`);
+          }
+        }
+        if (attempt === 0) {
+          await sleep(6500);
+        }
+      }
+      throw new Error(lastErr || 'All workflow LLM providers failed');
     };
-    
-    if (tools && tools.length > 0) {
-      body.tools = tools.map(t => ({
-        type: 'function',
-        function: {
-          name: t.name,
-          description: t.description,
-          parameters: t.input_schema || t.parameters
+
+    for (let turn = 0; turn < maxTurns; turn++) {
+      const { json, provider: usedProvider, model: usedModel, latencyMs } = await callWithFailover(messages, turn + 1);
+      const choice = json.choices?.[0];
+      const msg = choice?.message ?? {};
+      const usage = json.usage ?? {};
+
+      stateLedger.logModelCall({
+        session_id: sessionId,
+        panel_id: `workflow:${workflowId}:${node.id}`,
+        model_id: usedModel,
+        provider: usedProvider,
+        tokens_in: Number(usage.prompt_tokens ?? 0),
+        tokens_out: Number(usage.completion_tokens ?? 0),
+        cost_usd: 0,
+        latency_ms: latencyMs,
+        workflow_run_id: workflowRunId,
+        persona_role: d.persona || node.label,
+      });
+      stateLedger.logEvent(
+        'WORKFLOW_AGENT_CALL',
+        `${node.id} turn ${turn + 1} via ${usedProvider}/${usedModel} (${latencyMs}ms)`,
+        { nodeId: node.id, provider: usedProvider, model: usedModel, turn: turn + 1, toolCalls: msg.tool_calls?.length ?? 0 },
+        `workflow:${node.id}`
+      );
+
+      if (msg.content) finalOutput = String(msg.content);
+      messages.push(msg);
+
+      const toolCalls = msg.tool_calls;
+      if (!Array.isArray(toolCalls) || toolCalls.length === 0) {
+        if ((node.id === 'implementer' || node.id === 'reviewer') && writeCount === 0 && !nudgedForWrite) {
+          nudgedForWrite = true;
+          messages.push({
+            role: 'user',
+            content: 'You have not written or patched any files on disk yet. Call write_file (or patch_file) right now to create/update every required file in the workspace, then verify with run_command("npm run build").',
+          });
+          continue;
         }
-      }));
-    }
+        break;
+      }
 
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(120_000),
-    });
-
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(`${d.provider} error ${res.status}: ${text.slice(0, 200)}`);
-    }
-
-    const json = await res.json() as any;
-    let output: string = json.choices?.[0]?.message?.content ?? '';
-    
-    // Handle potential tool calls
-    if (json.choices?.[0]?.finish_reason === 'tool_calls' || json.choices?.[0]?.message?.tool_calls) {
-      const toolCall = json.choices[0].message.tool_calls[0];
-      if (toolCall && toolCall.function.name === 'recall_memory') {
-        const executor = new ToolExecutor();
-        const rootPath = this.services.fsManager.getRootPath();
-        const projectId = rootPath ? (this.services.stateLedger.getProjectByPath(rootPath)?.id ?? 'default') : 'default';
-        const bankId = `workflow:node:${node.id}`;
-        let inputArgs = {};
+      for (const tc of toolCalls) {
+        const fnName = tc?.function?.name;
+        if (fnName === 'write_file' || fnName === 'patch_file') {
+          writeCount++;
+        }
+        let parsedArgs: Record<string, any> = {};
         try {
-          inputArgs = JSON.parse(toolCall.function.arguments);
-        } catch (e) {
-          log.warn(`[WorkflowEngine] Failed to parse tool arguments for node ${node.id}:`, e);
-          inputArgs = {};
+          parsedArgs = JSON.parse(tc?.function?.arguments || '{}');
+        } catch {
+          parsedArgs = {};
         }
-        const toolResult = await executor.execute(toolCall.function.name, inputArgs, { projectId, bankId });
-        
-        const followUpBody = {
-          ...body,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: task },
-            json.choices[0].message,
-            { role: 'tool', tool_call_id: toolCall.id, name: toolCall.function.name, content: toolResult }
-          ]
-        };
-        const followUpRes = await fetch(`${baseUrl}/chat/completions`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(followUpBody),
-          signal: AbortSignal.timeout(120_000),
+        const toolResult = await this.executeWorkspaceTool(node.id, fnName, parsedArgs);
+        messages.push({
+          role: 'tool',
+          tool_call_id: tc.id,
+          name: fnName,
+          content: toolResult,
         });
-        if (!followUpRes.ok) throw new Error(`${d.provider} tool follow-up error ${followUpRes.status}`);
-        const followUpJson = await followUpRes.json() as any;
-        output = followUpJson.choices?.[0]?.message?.content ?? '';
       }
     }
 
     if (d.outputChannel === 'file' && d.outputFile) {
-      this.services.fsManager.writeFile(d.outputFile, output);
+      this.services.fsManager.writeFile(d.outputFile, finalOutput);
     }
 
-    return output;
+    return finalOutput;
   }
 
   private async dispatchTool(node: WFNode): Promise<string> {
@@ -941,6 +1178,8 @@ export class WorkflowEngine {
       case 'openai':     return 'https://api.openai.com/v1';
       case 'google':     return 'https://generativelanguage.googleapis.com/v1beta/openai';
       case 'openrouter': return 'https://openrouter.ai/api/v1';
+      case 'groq':       return 'https://api.groq.com/openai/v1';
+      case 'nvidia':     return 'https://integrate.api.nvidia.com/v1';
       case 'deepinfra':  return 'https://api.deepinfra.com/v1/openai';
       case 'ollama':
       case 'ollama-anthropic': return `${config.ollama.url}/v1`;
@@ -969,12 +1208,13 @@ export class WorkflowEngine {
     return new Promise((resolve, reject) => {
       const { spawn } = require('node:child_process');
       const cwd = this.services!.fsManager.getRootPath();
-      const argv = cmd.trim().split(/\s+/).filter(Boolean);
-      if (argv.length === 0) {
+      const trimmed = cmd.trim();
+      if (!trimmed) {
         reject(new Error('runShell: empty command'));
         return;
       }
-      const child = spawn(argv[0], argv.slice(1), { cwd, shell: false, timeout: 60_000 });
+      const env = { ...process.env, PATH: `/opt/homebrew/bin:/usr/local/bin:${process.env.PATH || '/usr/bin:/bin'}` };
+      const child = spawn('/bin/bash', ['-lc', trimmed], { cwd, env, shell: false, timeout: 90_000 });
       let stdout = '';
       let stderr = '';
       child.stdout?.on('data', (d: Buffer) => { stdout += d.toString(); });
@@ -986,10 +1226,11 @@ export class WorkflowEngine {
       child.on('close', (code: number | null) => {
         const exitCode = code ?? 1;
         this.context.set('__lastExitCode', String(exitCode));
+        const combined = [stdout.trim(), stderr.trim()].filter(Boolean).join('\n');
         if (exitCode !== 0) {
-          reject(new Error(stderr.trim() || `exit code ${exitCode}`));
+          reject(new Error(combined || `exit code ${exitCode}`));
         } else {
-          resolve(stdout.trim());
+          resolve(combined);
         }
       });
     });

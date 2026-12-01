@@ -14,7 +14,9 @@ export default defineConfig({
     include: ['{electron,src}/**/*.test.{ts,tsx}'],
     exclude: ['node_modules', 'release', '**/electron/db/state-ledger.test.ts'],
     coverage: {
+      provider: 'v8',
       reporter: ['text', 'lcov', 'json', 'html'],
+      reportsDirectory: './coverage/html',
       exclude: ['node_modules/', 'src/renderer/test/setup.ts'],
       thresholds: {
         lines: 60,

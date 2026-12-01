@@ -34,10 +34,10 @@ const PALETTE_TRIGGERS: PaletteTile[] = [
 ];
 
 const PALETTE_AGENTS: PaletteTile[] = [
-  { type: 'agent', label: 'Agent', color: 'var(--phosphor)',
+  { type: 'agent', label: 'Agent (BYO)', color: 'var(--phosphor)',
     defaultData: {
-      variant: 'agent', provider: 'anthropic',
-      modelId: 'claude-3-5-sonnet-20241022', persona: 'Agent',
+      variant: 'agent', provider: 'groq',
+      modelId: 'openai/gpt-oss-120b', persona: 'Implementer',
       systemPrompt: '', task: '', contextFiles: [], outputChannel: 'terminal',
     } },
 ];
@@ -206,6 +206,7 @@ export default function WorkflowCanvas() {
   const [rootPath, setRootPath] = useState<string>('');
 
   const [showQueue, setShowQueue] = useState(false);
+  const [designerMode, setDesignerMode] = useState<'pipeline' | 'graph'>('pipeline');
   const [authStatus, setAuthStatus] = useState<Record<string, boolean>>({});
   const [availableModels, setAvailableModels] = useState<{id:string;name:string;provider:string}[]>([]);
   const [draggingTile, setDraggingTile] = useState<PaletteTile | null>(null);
@@ -588,8 +589,93 @@ export default function WorkflowCanvas() {
     };
   }, [invoke, nodes, edges, rootPath, activeStoryId]);
 
+  const loadTemplate = async (templateId: string) => {
+    const tplResult = await invoke<any>('workflow:get-template', templateId);
+    const tpl = tplResult.data || tplResult;
+    if (tpl?.graph) {
+      setNodes(tpl.graph.nodes);
+      setEdges(tpl.graph.edges);
+      setActiveWorkflowTemplate(templateId);
+      if (activeStoryId) {
+        setNodes(prev => prev.map(n =>
+          n.type === 'trigger' ? { ...n, data: { ...n.data, storyId: activeStoryId } } : n
+        ));
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col w-full h-full flex-1 bg-[#050505] text-white overflow-hidden relative pt-1">
+    <div className="flex flex-col w-full h-full flex-1 bg-[#050505] text-white overflow-hidden relative">
+      {/* Streamlined Workflow Designer Header Toolbar */}
+      <div
+        data-testid="workflow-toolbar"
+        className="flex items-center justify-between px-3 py-2 border-b border-zinc-800/80 bg-[#080808] shrink-0 gap-3 z-30"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-copernicus-phosphor font-bold">
+            Workflow
+          </span>
+          <select
+            data-testid="workflow-template-select"
+            value={activeWorkflowTemplate ?? ''}
+            onChange={(e) => e.target.value && loadTemplate(e.target.value)}
+            className="text-[11px] font-mono bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-zinc-200 focus:outline-none focus:border-copernicus-phosphor/60"
+          >
+            <option value="">Select pipeline…</option>
+            {templates.map(t => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+          <div className="flex items-center rounded border border-zinc-800 bg-zinc-950 p-0.5 text-[11px] font-mono">
+            <button
+              data-testid="workflow-mode-pipeline"
+              onClick={() => setDesignerMode('pipeline')}
+              className={`px-2 py-0.5 rounded transition-colors ${designerMode === 'pipeline' ? 'bg-copernicus-phosphor text-[#050505] font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
+              Pipeline
+            </button>
+            <button
+              data-testid="workflow-mode-graph"
+              onClick={() => setDesignerMode('graph')}
+              className={`px-2 py-0.5 rounded transition-colors ${designerMode === 'graph' ? 'bg-copernicus-phosphor text-[#050505] font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
+              Graph
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            data-testid="workflow-run-btn"
+            onClick={runWorkflow}
+            disabled={isRunning || nodes.length === 0}
+            className={`px-3 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider border transition-all ${
+              isRunning || nodes.length === 0
+                ? 'opacity-40 cursor-not-allowed border-zinc-800 text-zinc-500'
+                : 'bg-copernicus-phosphor/15 border-copernicus-phosphor/60 text-copernicus-phosphor hover:bg-copernicus-phosphor hover:text-[#050505]'
+            }`}
+          >
+            {isRunning ? '● Running…' : '▶ Run Pipeline'}
+          </button>
+          <button
+            onClick={async () => {
+              await invoke('workflow:reset');
+              setIsRunning(false);
+              setNodes(prev => prev.map(n => ({ ...n, status: 'idle', error: undefined })));
+            }}
+            className="px-2.5 py-1 rounded text-[11px] font-mono text-zinc-400 border border-zinc-800 hover:text-zinc-200 hover:border-zinc-700"
+          >
+            Reset
+          </button>
+          <button
+            onClick={() => setShowQueue(!showQueue)}
+            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-colors ${
+              showQueue ? 'bg-copernicus-phosphor text-[#050505] border-copernicus-phosphor font-bold' : 'text-zinc-400 border-zinc-800 hover:text-zinc-200'
+            }`}
+          >
+            Queue
+          </button>
+        </div>
+      </div>
       {detachedHead && (
         <div className="bg-yellow-900/40 border-b border-yellow-600/40 text-yellow-300 text-[11px] font-mono px-3 py-1.5 flex-shrink-0 z-50 flex items-center gap-2">
           <span>⚠ Detached HEAD — create a branch before committing: git checkout -b my-branch</span>
@@ -690,8 +776,63 @@ export default function WorkflowCanvas() {
           </div>
         </div>
 
-        {/* SVG Canvas - Full width expansion */}
-        <div className="flex-1 relative bg-black w-full h-full">
+        {/* Pipeline Lane (default) or Graph SVG Canvas */}
+        <div className="flex-1 relative bg-black w-full h-full overflow-auto">
+          {designerMode === 'pipeline' && nodes.length > 0 ? (
+            <div data-testid="workflow-pipeline-lane" className="p-6 flex flex-col gap-4 max-w-5xl mx-auto">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+                Click any stage to configure provider, model, or prompt in the inspector
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {nodes.map((node, idx) => {
+                  const isSelected = node.id === selectedNodeId;
+                  const agentData = node.type === 'agent' ? (node.data as any) : null;
+                  const statusColor = getStatusColor(node.status);
+                  return (
+                    <React.Fragment key={node.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedNodeId(node.id)}
+                        className={`text-left w-56 p-3.5 rounded-md border bg-[#0A0A0A] transition-all ${
+                          isSelected
+                            ? 'border-copernicus-phosphor shadow-[0_0_20px_rgba(74,222,128,0.18)]'
+                            : 'border-zinc-800 hover:border-zinc-600'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span
+                            className="text-[10px] font-mono uppercase tracking-widest font-bold"
+                            style={{ color: getNodeColor(node.type) }}
+                          >
+                            {node.type}
+                          </span>
+                          <span
+                            className="inline-block w-2 h-2 rounded-full border border-zinc-700"
+                            style={{ backgroundColor: statusColor !== 'transparent' ? statusColor : '#27272a' }}
+                            title={node.status || 'idle'}
+                          />
+                        </div>
+                        <div className="text-xs font-mono font-bold text-zinc-100 truncate">{node.label}</div>
+                        {agentData && (
+                          <div className="mt-2 text-[10px] font-mono text-copernicus-phosphor/80 bg-copernicus-phosphor/10 border border-copernicus-phosphor/20 rounded px-1.5 py-0.5 truncate">
+                            {agentData.provider} · {agentData.modelId}
+                          </div>
+                        )}
+                        {node.status === 'error' && (
+                          <div className="mt-1.5 text-[10px] font-mono text-red-400 truncate">
+                            {(node as any).error || 'Failed'}
+                          </div>
+                        )}
+                      </button>
+                      {idx < nodes.length - 1 && (
+                        <span className="text-zinc-600 font-mono text-sm select-none">→</span>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
           <svg
             ref={svgRef}
             tabIndex={0}
@@ -882,6 +1023,7 @@ export default function WorkflowCanvas() {
               );
             })}
           </svg>
+          )}
         </div>
 
         {/* Inspector */}

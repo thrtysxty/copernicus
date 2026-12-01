@@ -117,4 +117,24 @@ export function registerSkillsHandlers(
       return auditSkillDescriptions(rootPath || '');
     })
   );
+
+  // skills:scaffold
+  ipcMain.handle('skills:scaffold', (_e, payload?: { name?: string; description?: string }) =>
+    handleIpc(() => {
+      const rootPath = _deps.fsManager.getRootPath();
+      if (!rootPath) throw new Error('No active workspace root');
+      const rawName = (payload?.name || 'project-conventions').trim().toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+      const skillDir = path.join(rootPath, '.claude', 'skills', rawName);
+      fs.mkdirSync(skillDir, { recursive: true });
+      const skillPath = path.join(skillDir, 'SKILL.md');
+      if (!fs.existsSync(skillPath)) {
+        fs.writeFileSync(
+          skillPath,
+          `---\nname: ${rawName}\ndescription: ${payload?.description || 'Workspace conventions and build verification workflow.'}\n---\n\n# ${rawName}\n`,
+          'utf-8'
+        );
+      }
+      return { ok: true, path: skillPath };
+    })
+  );
 }

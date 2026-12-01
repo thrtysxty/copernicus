@@ -79,6 +79,12 @@ export class LLMService {
         apiKey = authManager.getApiKey('anthropic') || ''
       } else if (provider === 'google') {
         apiKey = authManager.getApiKey('google') || ''
+      } else if (provider === 'groq') {
+        apiKey = authManager.getApiKey('groq') || ''
+        baseUrl = authManager.getBaseUrl('groq') || 'https://api.groq.com/openai/v1'
+      } else if (provider === 'nvidia') {
+        apiKey = authManager.getApiKey('nvidia') || ''
+        baseUrl = authManager.getBaseUrl('nvidia') || 'https://integrate.api.nvidia.com/v1'
       } else if (provider === 'openai' || provider === 'openrouter' || provider === 'deepinfra') {
         const resolved = authManager.resolveOpenAICompatibleKey()
         if (resolved) {
@@ -126,6 +132,9 @@ export class LLMService {
       const decoder = new TextDecoder()
       let buffer = ''
       let fullResponseText = ''
+      let streamInputTokens = 0
+      let streamOutputTokens = 0
+      const estInputTokens = Math.max(1, Math.ceil((JSON.stringify(finalMessages).length + String(system).length) / 4))
 
       while (true) {
         const { done, value } = await reader.read()
@@ -140,13 +149,19 @@ export class LLMService {
 
           const dataStr = line.slice(6)
           if (dataStr === '[DONE]') {
-            this.broadcast('chat:done', { sessionId, inputTokens: 0, outputTokens: 0, fullResponseText })
-            this.recordCall(sessionId, model, 0, 0, callStart)
+            const finalIn = streamInputTokens || estInputTokens
+            const finalOut = streamOutputTokens || Math.max(1, Math.ceil(fullResponseText.length / 4))
+            this.broadcast('chat:done', { sessionId, inputTokens: finalIn, outputTokens: finalOut, fullResponseText })
+            this.recordCall(sessionId, model, finalIn, finalOut, callStart)
             return
           }
 
           try {
             const data = JSON.parse(dataStr)
+            if (data.usage) {
+              if (typeof data.usage.prompt_tokens === 'number') streamInputTokens = data.usage.prompt_tokens
+              if (typeof data.usage.completion_tokens === 'number') streamOutputTokens = data.usage.completion_tokens
+            }
             if (data.error) {
               this.broadcast('chat:error', { sessionId, error: data.error })
               return
@@ -180,8 +195,10 @@ export class LLMService {
         }
       }
 
-      this.broadcast('chat:done', { sessionId, inputTokens: 0, outputTokens: 0, fullResponseText })
-      this.recordCall(sessionId, model, 0, 0, callStart)
+      const finalIn = streamInputTokens || estInputTokens
+      const finalOut = streamOutputTokens || Math.max(1, Math.ceil(fullResponseText.length / 4))
+      this.broadcast('chat:done', { sessionId, inputTokens: finalIn, outputTokens: finalOut, fullResponseText })
+      this.recordCall(sessionId, model, finalIn, finalOut, callStart)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
       this.broadcast('chat:error', { sessionId, error: msg })

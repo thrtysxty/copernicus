@@ -7,6 +7,19 @@ export interface Migration {
   down?: (db: Database) => void;
 }
 
+function addColumnIfMissing(db: Database, table: string, column: string, definition: string): void {
+  const tableExists = db
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?")
+    .get(table) as { name: string } | undefined;
+  if (!tableExists) {
+    return;
+  }
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 const migrations: Migration[] = [
   {
     version: 1,
@@ -18,17 +31,17 @@ const migrations: Migration[] = [
   {
     version: 2,
     name: 'model_calls_persona_role',
-    up: (_db: Database) => {
-      _db.exec("ALTER TABLE model_calls ADD COLUMN persona_role TEXT DEFAULT 'unknown'");
+    up: (db: Database) => {
+      addColumnIfMissing(db, 'model_calls', 'persona_role', "TEXT DEFAULT 'unknown'");
     },
   },
   {
     version: 3,
     name: 'replay_debugging_prompt_response_context',
-    up: (_db: Database) => {
-      _db.exec(`ALTER TABLE model_calls ADD COLUMN prompt_text TEXT`);
-      _db.exec(`ALTER TABLE model_calls ADD COLUMN response_text TEXT`);
-      _db.exec(`ALTER TABLE model_calls ADD COLUMN context_json TEXT`);
+    up: (db: Database) => {
+      addColumnIfMissing(db, 'model_calls', 'prompt_text', 'TEXT');
+      addColumnIfMissing(db, 'model_calls', 'response_text', 'TEXT');
+      addColumnIfMissing(db, 'model_calls', 'context_json', 'TEXT');
     },
   },
   {
@@ -41,24 +54,24 @@ const migrations: Migration[] = [
   {
     version: 5,
     name: 'model_calls_prompt_commit',
-    up: (_db: Database) => {
-      _db.exec(`ALTER TABLE model_calls ADD COLUMN IF NOT EXISTS prompt_id TEXT`);
-      _db.exec(`ALTER TABLE model_calls ADD COLUMN IF NOT EXISTS commit_sha TEXT`);
+    up: (db: Database) => {
+      addColumnIfMissing(db, 'model_calls', 'prompt_id', 'TEXT');
+      addColumnIfMissing(db, 'model_calls', 'commit_sha', 'TEXT');
     },
   },
   {
     version: 6,
     name: 'projects_target_device',
-    up: (_db: Database) => {
-      _db.exec("ALTER TABLE projects ADD COLUMN target_device TEXT NOT NULL DEFAULT 'AGNOSTIC'");
+    up: (db: Database) => {
+      addColumnIfMissing(db, 'projects', 'target_device', "TEXT NOT NULL DEFAULT 'AGNOSTIC'");
     },
   },
   {
     version: 7,
     name: 'agent_memory_story_id',
-    up: (_db: Database) => {
-      _db.exec("ALTER TABLE agent_memory ADD COLUMN story_id TEXT");
-      _db.exec("ALTER TABLE agent_work_log ADD COLUMN story_id TEXT");
+    up: (db: Database) => {
+      addColumnIfMissing(db, 'agent_memory', 'story_id', 'TEXT');
+      addColumnIfMissing(db, 'agent_work_log', 'story_id', 'TEXT');
     },
   },
   {
@@ -94,7 +107,7 @@ export function runMigrations(db: Database, targetVersion: number = MIGRATION_VE
 
 export function getSchemaVersion(db: Database): number {
   try {
-    const row = db.prepare('SELECT version FROM schema_version').get() as { version: number } | undefined;
+    const row = db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null } | undefined;
     return row?.version ?? 0;
   } catch {
     // Table doesn't exist yet

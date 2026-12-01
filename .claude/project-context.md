@@ -1,7 +1,7 @@
 # COPERNICUS Industrial Agentic OS — Project Context
 
-**Last Updated:** 2026-02-25
-**Current Phase:** SPRINT 005 — PARALLEL FEATURE DEVELOPMENT
+**Last Updated:** 2026-07-01 (header refreshed from vault — phase info below may still lag; canonical status: vault projects/repos/copernicus.md + projects/board.md)
+**Current Phase:** Post-v0.1.0 OSS release; Phase 6 Agent Hub shipped; test/coverage push through 2026-06-20; story_706 coverage gate open
 **Status:** Active development. Rebranding from BENWAY → COPERNICUS is COMPLETE.
 
 ---

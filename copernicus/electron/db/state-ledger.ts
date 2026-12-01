@@ -166,9 +166,17 @@ export class StateLedger {
     return projectQueries.getProjectByPath(this.db, path);
   }
   getActiveProject(): ProjectRecord | null {
-    const { settingsStore } = require('../main');
-    const p = settingsStore.get('workspace') as string;
-    return p ? this.getProjectByPath(p) : null;
+    try {
+      const settingsPath = path.join(app.getPath('userData'), 'copernicus-settings.json');
+      if (fs.existsSync(settingsPath)) {
+        const raw = JSON.parse(fs.readFileSync(settingsPath, 'utf-8')) as { workspace?: string; workingDir?: string };
+        const p = raw.workspace || raw.workingDir;
+        if (p) return this.getProjectByPath(p);
+      }
+    } catch {
+      // Fallback when running outside Electron or before settings exist
+    }
+    return null;
   }
   getProjectById(id: string): ProjectRecord | null {
     return projectQueries.getProjectById(this.db, id);

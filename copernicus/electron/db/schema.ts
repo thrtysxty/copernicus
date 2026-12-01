@@ -149,7 +149,8 @@ export const SCHEMA = {
       response_text   TEXT,
       context_json    TEXT,
       prompt_id       TEXT,
-      commit_sha      TEXT
+      commit_sha      TEXT,
+      persona_role    TEXT DEFAULT 'unknown'
     );
     CREATE INDEX IF NOT EXISTS idx_model_calls_session
       ON model_calls(session_id, created_at DESC);

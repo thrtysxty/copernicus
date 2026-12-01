@@ -1,5 +1,8 @@
 import { execFileSync } from 'child_process'
+import fs from 'fs'
 import type { Database } from 'libsql'
+
+const GIT_BIN = fs.existsSync('/usr/bin/git') ? '/usr/bin/git' : 'git'
 
 export interface WorkflowSnapshot {
   id: number
@@ -15,8 +18,19 @@ export class SnapshotManager {
 
   constructor(private db: Database, private repoPath: string) {}
 
+  private resolveHeadSha(): string {
+    if (!this.repoPath || !fs.existsSync(this.repoPath)) {
+      return '0'.repeat(40)
+    }
+    try {
+      return execFileSync(GIT_BIN, ['rev-parse', 'HEAD'], { cwd: this.repoPath }).toString().trim()
+    } catch {
+      return '0'.repeat(40)
+    }
+  }
+
   beginRun(): void {
-    this.cachedSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: this.repoPath }).toString().trim()
+    this.cachedSha = this.resolveHeadSha()
   }
 
   endRun(): void {
@@ -24,9 +38,7 @@ export class SnapshotManager {
   }
 
   capture(workflowId: string, nodeId: string, workflowState: object): number {
-    if (!this.repoPath) throw new Error('SnapshotManager: repoPath not set — no workspace loaded')
-
-    const git_sha = this.cachedSha ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: this.repoPath }).toString().trim()
+    const git_sha = this.cachedSha ?? this.resolveHeadSha()
     if (!/^[0-9a-f]{40}$/.test(git_sha)) {
       throw new Error('Unexpected git SHA format')
     }

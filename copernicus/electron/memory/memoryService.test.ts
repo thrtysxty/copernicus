@@ -1,4 +1,4 @@
-import { expect, test, describe, beforeAll, afterAll, vi } from 'vitest';
+import { expect, test, describe, beforeAll, afterAll } from 'vitest';
 import { memoryService } from './memoryService';
 import { stateLedger } from '../db/state-ledger';
 
