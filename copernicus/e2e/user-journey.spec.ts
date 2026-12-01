@@ -3,8 +3,8 @@
  *
  * Drives the actual Electron app headed (not headless), with a persistent
  * profile pointed at a real git workspace, and walks the full planning flow a
- * user would: open the board, create a story, fill it in, move it across the
- * kanban columns, and capture screenshots at each step for visual review.
+ * user would: create stories, move one across the kanban, open one in the
+ * inspector, and capture screenshots at each step for visual review.
  *
  * Run: npx playwright test --config e2e/user-journey.config.ts
  */
@@ -89,29 +89,57 @@ test('user plans a code project through the kanban', async ({ window }) => {
     'Implement notification service',
   ]
 
+  const cardFor = (title: string) =>
+    window.locator('[data-testid^="story-card-"]', { hasText: title })
+
   for (const title of stories) {
     await window.locator('[data-testid="add-story-button"]').click()
     await window.locator('[data-testid="template-story"]').click()
     await window.locator('[data-testid="new-story-title"]').fill(title)
     await window.locator('[data-testid="create-story-confirm"]').click()
-    await expect(
-      window.locator('[data-testid^="story-card-"]', { hasText: title })
-    ).toBeVisible()
+    await expect(cardFor(title)).toBeVisible()
   }
   await shot(window, 'user-journey-02-three-stories')
   await shot(window, 'user-journey-04-board-final')
 
-  // 3. Open one story and confirm the inspector shows it.
-  const card = window.locator('[data-testid^="story-card-"]', {
-    hasText: stories[0],
-  })
-  await card.dblclick()
-  await expect(window.locator('[data-testid="story-detail-title"]')).toContainText(
-    stories[0]
-  )
+  // 3. Drag a card from Planning to Storyboarding. Done BEFORE opening the
+  // inspector: the drawer overlays the board and resets the spotlight, which
+  // makes post-close card lookups unreliable.
+  //
+  // A real mouse drag is required: Chromium only populates dataTransfer for
+  // trusted input, and handleDrop reads getData('text/plain'). The pauses matter
+  // - without them the press/release can land inside one frame and no dragstart
+  // is emitted.
+  const target = window.locator('[data-testid="column-storyboarding"]')
+  // A 40px lane is w-10 = collapsed, which has no onDrop. Clear the spotlight by
+  // clicking the collapsed lane, then re-measure.
+  if ((await target.boundingBox())?.width === 40) {
+    await target.click()
+    await window.waitForTimeout(500)
+  }
+  const from = await cardFor(stories[2]).boundingBox()
+  const to = await target.boundingBox()
+  if (!from || !to) throw new Error('drag endpoints not measurable')
+  await window.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await window.mouse.down()
+  await window.waitForTimeout(250)
+  // Drop low in the lane: y+40 lands on the column header, which has no onDrop.
+  await window.mouse.move(to.x + to.width / 2, to.y + 120, { steps: 20 })
+  await window.waitForTimeout(250)
+  await window.mouse.up()
+  await expect(
+    target.locator('[data-testid^="story-card-"]', { hasText: stories[2] })
+  ).toBeVisible()
+  await shot(window, 'user-journey-05-after-drag')
+
+  // 4. Open one of the remaining stories and confirm the inspector shows it.
+  await cardFor(stories[0]).dblclick()
+  await expect(
+    window.locator('[data-testid="story-detail-title"]')
+  ).toContainText(stories[0])
   await shot(window, 'user-journey-03-story-inspector')
 
-  // 4. Close the drawer. No post-close layout assertion: closing resets the
+  // 5. Close the drawer. No post-close layout assertion: closing resets the
   // drawer + spotlight, which leaves the kanban view.
   await window.locator('button[aria-label="Close story drawer"]').click()
 })
