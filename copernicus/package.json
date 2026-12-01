@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/JMThiessen/copernicus.git"
+    "url": "https://github.com/thrtysxty/copernicus.git"
   },
   "scripts": {
     "prepare": "echo skip",

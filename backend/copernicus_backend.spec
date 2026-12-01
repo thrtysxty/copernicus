@@ -15,15 +15,19 @@ if not notebooklm_script:
 if not os.path.exists(notebooklm_script) and sys.platform == 'win32':
     notebooklm_script += '.exe'
 
+# The backend is a package (`from backend.limiter import ...`), so this spec must
+# be run from the repo root with the repo root on the analysis path.
 scripts_to_analyze = ['app.py']
 if notebooklm_script and os.path.exists(notebooklm_script):
     scripts_to_analyze.append(notebooklm_script)
 
 a = Analysis(
     scripts_to_analyze,
-    pathex=['.'],
+    pathex=['..'],
     binaries=[],
-    datas=[],
+    datas=[
+        ('agent_registry.json', 'backend'),
+    ],
     hiddenimports=[
         'flask',
         'flask_cors',
@@ -34,6 +38,8 @@ a = Analysis(
         'ollama',
         'google.generativeai',
         'notebooklm',
+        'simple_websocket',
+        'engineio.async_drivers.threading',
     ],
     hookspath=[],
     hooksconfig={},

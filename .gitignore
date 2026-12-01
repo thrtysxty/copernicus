@@ -227,3 +227,4 @@ copernicus/electron/genesis/templates/common/.claude/rules/completion-protocol.m
 copernicus/electron/genesis/templates/common/.claude/rules/dispatch.md
 copernicus/electron/genesis/templates/common/.claude/rules/token-efficiency.md
 copernicus/electron/genesis/templates/common/.claude/hooks/
+backend/build/
