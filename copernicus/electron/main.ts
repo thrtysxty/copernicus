@@ -96,7 +96,16 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 if (!app.isPackaged) {
-  app.commandLine.appendSwitch('remote-debugging-port', '9223');
+  // Dev convenience: expose a fixed remote-debugging port so a developer can
+  // attach DevTools. Never override a port the launcher already chose —
+  // Playwright launches Electron with --remote-debugging-port=0 and waits on
+  // that port, so forcing 9223 here made the attach land on a stale instance
+  // (or on nothing), which surfaced as "No handler registered" for every IPC
+  // channel and a hung electron.launch().
+  const hasRemoteDebuggingPort = process.argv.some((arg) => arg.startsWith('--remote-debugging-port'));
+  if (!hasRemoteDebuggingPort) {
+    app.commandLine.appendSwitch('remote-debugging-port', '9223');
+  }
 }
 
 const authManager = new AuthManager()
