@@ -1,5 +1,6 @@
 import { KanbanBoard } from '../kanban/KanbanBoard'
 import { CapexDashboard } from '../capex/CapexDashboard'
+import { CommandCenter } from '../telemetry/CommandCenter'
 import WorkflowCanvas from '../workflow/WorkflowCanvas'
 import { TileInspector } from '../orchestrator/TileInspector'
 import { OutputView } from '../output/OutputView'
@@ -23,7 +24,7 @@ export function ViewRouter({ onStartSession }: { onStartSession: () => void }) {
 
   switch (activeView) {
     case 'command-center':
-      return <div className="flex-1">Command Center (Not Implemented)</div>
+      return <CommandCenter />
     case 'planner':
       return <KanbanBoard onStartSession={onStartSession} />
     case 'reporter':
