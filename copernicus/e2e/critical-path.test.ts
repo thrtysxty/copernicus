@@ -52,12 +52,12 @@ test.describe('Critical Path — P0', () => {
 test.describe('Critical Path — Wizard', () => {
   test.use({ skipWizard: false })
 
-  test('wizard completes with valid workspace', async ({ window, app, e2eHome }) => {
-    await expect(window.locator('[data-testid="wizard-step-1"]')).toBeVisible({ timeout: 15_000 })
-    const nextBtn = window.locator('[data-testid="wizard-next-button"]')
-    await nextBtn.click()
+  test('wizard accepts a store root and advances to the project step', async ({ window, app, e2eHome }) => {
+    await expect(window.getByText('Step 1 of 4')).toBeVisible({ timeout: 15_000 })
+    await window.getByRole('button', { name: /^advance$/i }).click()
 
-    await expect(window.locator('[data-testid="wizard-step-2"]')).toBeVisible()
+    await expect(window.getByText('Step 2 of 4')).toBeVisible()
+    await expect(window.getByRole('heading', { name: /repository store/i })).toBeVisible()
     const fs = require('fs')
     const path = require('path')
     const workspacePath = path.join(e2eHome, 'valid-workspace')
@@ -69,6 +69,7 @@ test.describe('Critical Path — Wizard', () => {
     }, workspacePath)
 
     await window.locator('[data-testid="wizard-select-folder"]').click()
-    await expect(nextBtn).toBeEnabled({ timeout: 5_000 })
+    await expect(window.locator('input[readonly]')).toHaveValue(workspacePath, { timeout: 5_000 })
+    await expect(window.getByRole('button', { name: /next: project/i })).toBeEnabled()
   })
 })

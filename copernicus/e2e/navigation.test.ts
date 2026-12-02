@@ -11,7 +11,7 @@ test.describe('Navigation', () => {
     await expect(window.locator('[data-testid="nav-editor"][aria-current="page"]')).toBeVisible({ timeout: 10_000 })
     await expect(window.locator('text=Explorer').first()).toBeVisible()
 
-    // command-center (Telemetry) — h2 inside main content
+    // command-center (Telemetry) — CommandCenter renders the Telemetry h2
     await window.locator('[data-testid="nav-telemetry"]').click()
     await expect(window.locator('[data-testid="nav-telemetry"][aria-current="page"]')).toBeVisible({ timeout: 10_000 })
     await expect(window.locator('#main-content h2').filter({ hasText: 'Telemetry' })).toBeVisible()

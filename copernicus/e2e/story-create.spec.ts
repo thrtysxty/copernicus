@@ -25,7 +25,7 @@ test.describe('E2E Story Creation', () => {
     const storyFile = path.join(e2eHome, 'workspace', 'docs', 'stories', `${storyId}.md`)
     expect(fs.existsSync(storyFile)).toBe(true)
     const content = fs.readFileSync(storyFile, 'utf8')
-    expect(content).toContain('**Status:** PLANNING')
+    expect(content).toContain('status: PLANNING')
 
     // 3. Sync and check kanban card
     await window.evaluate(async () => {

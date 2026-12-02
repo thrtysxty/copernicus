@@ -4,6 +4,11 @@ import fs from 'fs'
 
 test.use({ skipWizard: false })
 
+// The wizard renders a header step counter ("Step 1 of 4") rather than
+// per-step testids. Advance is the step-1 label; step 2 reads "Next: Project".
+const stepCounter = (window: any, n: number) =>
+  window.getByText(`Step ${n} of 4`)
+
 test.describe('Onboarding Wizard', () => {
   test('wizard renders and responds to navigation', async ({ window, app, e2eHome }) => {
     await window.evaluate(() => {
@@ -13,14 +18,16 @@ test.describe('Onboarding Wizard', () => {
       })
     })
 
-    await expect(window.locator('[data-testid="wizard-step-1"]')).toBeVisible({ timeout: 15_000 })
+    await expect(stepCounter(window, 1)).toBeVisible({ timeout: 15_000 })
+    await expect(window.getByRole('heading', { name: /copernicus setup/i })).toBeVisible()
 
-    const nextBtn = window.locator('[data-testid="wizard-next-button"]')
-    await expect(nextBtn).toBeVisible()
-    await expect(nextBtn).toBeEnabled()
+    const advanceBtn = window.getByRole('button', { name: /^advance$/i })
+    await expect(advanceBtn).toBeVisible()
+    await expect(advanceBtn).toBeEnabled()
 
-    await nextBtn.click()
-    await expect(window.locator('[data-testid="wizard-step-2"]')).toBeVisible()
+    await advanceBtn.click()
+    await expect(stepCounter(window, 2)).toBeVisible()
+    await expect(window.getByRole('heading', { name: /repository store/i })).toBeVisible()
 
     const workspacePath = path.join(e2eHome, 'ws')
     fs.mkdirSync(workspacePath, { recursive: true })
@@ -30,10 +37,13 @@ test.describe('Onboarding Wizard', () => {
     }, workspacePath)
     await window.locator('[data-testid="wizard-select-folder"]').click()
 
+    await expect(window.locator('input[readonly]')).toHaveValue(workspacePath, { timeout: 5_000 })
+
+    const nextBtn = window.getByRole('button', { name: /next: project/i })
     await expect(nextBtn).toBeEnabled({ timeout: 5_000 })
 
     await nextBtn.click()
-    await expect(window.locator('[data-testid="wizard-step-3"]')).toBeVisible()
+    await expect(stepCounter(window, 3)).toBeVisible()
 
     const e2eErrors = await window.evaluate(() => (window as any).__e2eErrors ?? [])
     expect(e2eErrors).toHaveLength(0)
@@ -41,10 +51,9 @@ test.describe('Onboarding Wizard', () => {
 
   test('user can select a directory containing .git as workspace', async ({ window, app, e2eHome }) => {
     // Navigate to step 2
-    await expect(window.locator('[data-testid="wizard-step-1"]')).toBeVisible({ timeout: 15_000 })
-    const nextBtn = window.locator('[data-testid="wizard-next-button"]')
-    await nextBtn.click()
-    await expect(window.locator('[data-testid="wizard-step-2"]')).toBeVisible()
+    await expect(stepCounter(window, 1)).toBeVisible({ timeout: 15_000 })
+    await window.getByRole('button', { name: /^advance$/i }).click()
+    await expect(stepCounter(window, 2)).toBeVisible()
 
     // Create a workspace directory WITH a .git folder (like a Projects dir would have)
     const gitWorkspace = path.join(e2eHome, 'projects')
@@ -74,14 +83,37 @@ test.describe('Onboarding Wizard', () => {
     await expect(input).toHaveValue(gitWorkspace, { timeout: 5_000 })
 
     // The git warning should be visible (amber/yellow, not red error)
-    const warning = window.locator('text=Git Repository Detected')
+    const warning = window.getByText('Git Repository Detected')
     await expect(warning).toBeVisible({ timeout: 5_000 })
 
     // The next button should still be enabled (not blocked)
+    const nextBtn = window.getByRole('button', { name: /next: project/i })
     await expect(nextBtn).toBeEnabled()
 
     // Should be able to proceed to step 3
     await nextBtn.click()
-    await expect(window.locator('[data-testid="wizard-step-3"]')).toBeVisible({ timeout: 5_000 })
+    await expect(stepCounter(window, 3)).toBeVisible({ timeout: 5_000 })
+  })
+
+  test('project step lets the user create a new project', async ({ window, app, e2eHome }) => {
+    await expect(stepCounter(window, 1)).toBeVisible({ timeout: 15_000 })
+    await window.getByRole('button', { name: /^advance$/i }).click()
+    await expect(stepCounter(window, 2)).toBeVisible()
+
+    const workspacePath = path.join(e2eHome, 'ws')
+    fs.mkdirSync(workspacePath, { recursive: true })
+    await app.evaluate(({ ipcMain }, wp) => {
+      ipcMain.removeHandler('select-folder')
+      ipcMain.handle('select-folder', () => ({ ok: true, data: wp }))
+    }, workspacePath)
+    await window.locator('[data-testid="wizard-select-folder"]').click()
+    await expect(window.locator('input[readonly]')).toHaveValue(workspacePath, { timeout: 5_000 })
+    await window.getByRole('button', { name: /next: project/i }).click()
+
+    // Step 3: choose how to provide the project
+    await expect(window.locator('[data-testid="wizard-project-step"]')).toBeVisible()
+    await window.locator('[data-testid="wizard-mode-new"]').click()
+    await window.locator('[data-testid="wizard-new-project-name"]').fill('e2e-project')
+    await expect(window.getByRole('button', { name: /configure idea/i })).toBeEnabled()
   })
 })

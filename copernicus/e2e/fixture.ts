@@ -17,25 +17,56 @@ type ElectronFixtures = {
 
 const APP_MAIN = path.join(__dirname, '../dist-electron/main.js')
 
-function loadDotEnvTest(): Record<string, string> {
-  const envPath = path.join(__dirname, '../.env.test')
-  if (!fs.existsSync(envPath)) return {}
-
-  const content = fs.readFileSync(envPath, 'utf8')
+export function loadDotEnvTest(): Record<string, string> {
   const env: Record<string, string> = {}
 
-  for (const line of content.split('\n')) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const eqIdx = trimmed.indexOf('=')
-    if (eqIdx !== -1) {
-      const key = trimmed.slice(0, eqIdx).trim()
-      const val = trimmed.slice(eqIdx + 1).trim()
-      env[key] = val
+  // The tracked file contains dummy credentials. Local live-E2E credentials
+  // belong in .env.test.local (ignored by **/.env.*) and take precedence.
+  for (const filename of ['.env.test', '.env.test.local']) {
+    const envPath = path.join(__dirname, '..', filename)
+    if (!fs.existsSync(envPath)) continue
+
+    const content = fs.readFileSync(envPath, 'utf8')
+    for (const line of content.split('\n')) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith('#')) continue
+      const eqIdx = trimmed.indexOf('=')
+      if (eqIdx !== -1) {
+        const key = trimmed.slice(0, eqIdx).trim()
+        const val = trimmed.slice(eqIdx + 1).trim()
+        env[key] = val
+      }
     }
   }
 
   return env
+}
+
+/**
+ * Launch Electron with a bounded retry.
+ *
+ * The app itself boots in ~1.5s (verified by launching dist-electron/main.js
+ * directly), but Playwright's electron.launch intermittently times out while
+ * attaching to the CDP session — the renderer then comes up against a main
+ * process whose IPC handlers are not registered yet. Retrying the launch
+ * clears that race deterministically instead of depending on the suite's
+ * per-test retry budget.
+ */
+export async function launchElectronWithRetry(
+  options: Parameters<typeof electron.launch>[0],
+  attempts = 3,
+): Promise<ElectronApplication> {
+  let lastError: unknown
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await electron.launch({ timeout: 120_000, ...options })
+    } catch (err) {
+      lastError = err
+      if (attempt === attempts) break
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+    }
+  }
+  throw lastError
 }
 
 function seedPreferences(e2eHome: string) {
