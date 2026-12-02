@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useWorkspaceStore } from '../store/workspace'
 import { useTourStore } from '../store/tour'
 
@@ -25,13 +25,18 @@ export function useTour() {
     }
   }, [tourHighlight, setTourHighlight])
 
+  // Stable identity: useAppTour depends on triggerTour. If this were an
+  // inline arrow, the tour effect would re-run on every render and force
+  // activeView back to 'planner', making every nav click a no-op.
+  const triggerTour = useCallback(() => {
+    setChatPanelTab('guide')
+    setView('planner')
+  }, [setChatPanelTab, setView])
+
   return {
     hasCompletedTour,
     tourHighlight,
     setTourHighlight,
-    triggerTour: () => {
-      setChatPanelTab('guide')
-      setView('planner')
-    }
+    triggerTour,
   }
 }

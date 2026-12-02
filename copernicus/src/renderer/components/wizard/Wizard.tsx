@@ -46,6 +46,7 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
           <AnimatePresence mode="wait">
             <motion.div
               key={state.step}
+              data-testid={`wizard-step-${state.step}`}
               initial={{ opacity: 0, x: 15 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -15 }}
@@ -78,6 +79,7 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
           </button>
           <button
             onClick={handleNext}
+            data-testid="wizard-next-button"
             disabled={(state.step === 3 && !state.wizardMode) || (state.step === 3 && state.wizardMode === 'existing' && (!state.selectedProject || state.repoStatus === 'no-git')) || (state.step === 3 && state.wizardMode === 'new' && !state.newProjectName.trim()) || (state.step === 2 && !state.workspacePath)}
             className="group flex items-center gap-4 bg-copernicus-phosphor text-black px-12 py-4 rounded-xl text-[11px] font-black uppercase tracking-[0.3em] transition-all hover:scale-[1.02] hover:brightness-110 active:scale-95 shadow-xl shadow-copernicus-phosphor/20 disabled:opacity-50 disabled:pointer-events-none"
           >

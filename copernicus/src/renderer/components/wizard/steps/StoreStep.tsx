@@ -34,7 +34,12 @@ export const StoreStep: React.FC<StoreStepProps> = ({ state, updateState, handle
             <button
               onClick={async () => {
                 const res = await handlers.handleSelectFolder();
-                if (res && res.isGit) updateState({ repoWarning: true }); else updateState({ repoWarning: false });
+                // handleSelectFolder already set repoWarning as soon as the git
+                // check completed; only fall back to its result if it did not
+                // (e.g. the handler returned before any detection ran).
+                if (res && typeof res.isGit === 'boolean' && !state.repoWarning) {
+                  updateState({ repoWarning: res.isGit });
+                }
               }}
               data-testid="wizard-select-folder"
               className="bg-copernicus-phosphor text-black px-8 py-4 rounded-xl font-black uppercase tracking-widest text-[11px] transition-all hover:brightness-110 active:scale-95 shadow-lg shadow-copernicus-phosphor/20"

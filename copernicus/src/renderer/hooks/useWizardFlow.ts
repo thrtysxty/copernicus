@@ -277,13 +277,18 @@ export function useWizardFlow(onComplete: (path: string) => void) {
   const handleSelectFolder = async () => {
     try {
       const result = await invoke<any>('select-folder');
-      if (!result.ok) return;
+      if (!result.ok) return { isGit: false };
       const selectedPath = unwrapIpc<string | null>(result);
       if (selectedPath) {
         const gitRes = await invoke<any>('fs:path-has-git', selectedPath);
         const isGit = gitRes.ok && unwrapIpc<boolean>(gitRes);
         updateState({ workspacePath: selectedPath, selectedProject: '', wizardMode: null });
-        await invoke('app:set-root-path', selectedPath);
+        // Surface the git-detection result to the UI immediately. Switching the
+        // workspace root can take seconds (LSP start, indexing), and blocking
+        // the warning on it leaves the user staring at an unresponsive step.
+        updateState({ repoWarning: isGit });
+        // A failed root switch must not discard the git detection result.
+        await invoke('app:set-root-path', selectedPath).catch(() => {});
         return { isGit };
       }
     } catch (error: unknown) {
