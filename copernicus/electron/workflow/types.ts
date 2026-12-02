@@ -33,6 +33,13 @@ export interface AgentNodeData {
   maxTokens?: number;
   useWorktree?: boolean;
   mergeMode?: 'gated' | 'yolo';
+  /**
+   * Scopes which workspace tools this agent may call. Enforced in
+   * WorkflowEngine.buildWorkspaceTools — the model only ever sees the
+   * subset permitted here, so a read-only researcher cannot write or exec.
+   * Defaults to 'all' when unset (back-compat).
+   */
+  toolPolicy?: 'all' | 'read-only' | 'read-no-exec' | 'read-bash-no-write';
 }
 
 export interface ToolNodeData {

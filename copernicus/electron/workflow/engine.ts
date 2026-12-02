@@ -429,8 +429,13 @@ export class WorkflowEngine {
     }
   }
 
-  private buildWorkspaceTools(): any[] {
-    return [
+  /**
+   * Build the tool list an agent node is allowed to see.
+   * Scoped by the node's toolPolicy so a read-only researcher is never even
+   * offered write_file/run_command — least privilege at the model boundary.
+   */
+  private buildWorkspaceTools(policy: NonNullable<import('./types').AgentNodeData['toolPolicy']> = 'all'): any[] {
+    const allTools = [
       {
         type: 'function',
         function: {
@@ -512,16 +517,52 @@ export class WorkflowEngine {
         },
       },
     ];
+
+    // Least-privilege filter. The model only ever receives the subset its
+    // role permits, so it cannot attempt a forbidden tool.
+    const readOnly = new Set(['list_files', 'read_file', RECALL_MEMORY_TOOL.name]);
+    const noExec = new Set([...readOnly, 'write_file', 'patch_file']);
+    const bashNoWrite = new Set([...readOnly, 'run_command']);
+
+    let allowed: Set<string>;
+    switch (policy) {
+      case 'read-only': allowed = readOnly; break;
+      case 'read-no-exec': allowed = noExec; break;
+      case 'read-bash-no-write': allowed = bashNoWrite; break;
+      case 'all':
+      default: allowed = new Set(allTools.map(t => t.function.name));
+    }
+    return allTools.filter(t => allowed.has(t.function.name));
   }
 
   private async executeWorkspaceTool(
     nodeId: string,
     toolName: string,
-    args: Record<string, any>
+    args: Record<string, any>,
+    policy: NonNullable<import('./types').AgentNodeData['toolPolicy']> = 'all'
   ): Promise<string> {
     if (!this.services) return 'Error: ENGINE_SERVICES_NOT_INJECTED';
     const rootPath = this.services.fsManager.getRootPath();
     if (!rootPath) return 'Error: No workspace root set';
+
+    // Server-side scope enforcement (defense in depth). The model is only
+    // offered permitted tools, but a hallucinated/forbidden call is rejected
+    // here too, keyed off the node's toolPolicy.
+    const readOnly = new Set(['list_files', 'read_file', RECALL_MEMORY_TOOL.name]);
+    const noExec = new Set([...readOnly, 'write_file', 'patch_file']);
+    const bashNoWrite = new Set([...readOnly, 'run_command']);
+    let allowed: Set<string>;
+    switch (policy) {
+      case 'read-only': allowed = readOnly; break;
+      case 'read-no-exec': allowed = noExec; break;
+      case 'read-bash-no-write': allowed = bashNoWrite; break;
+      default: allowed = new Set(['list_files', 'read_file', 'write_file', 'patch_file', 'run_command', RECALL_MEMORY_TOOL.name]);
+    }
+    if (!allowed.has(toolName)) {
+      const msg = `Tool '${toolName}' not permitted by role policy '${policy}'`;
+      this.services.stateLedger.logEvent('WORKFLOW_TOOL_CALL', `${nodeId}:${toolName}:DENIED`, { tool: toolName, policy }, `workflow:${nodeId}`);
+      return `Tool denied: ${msg}`;
+    }
 
     const resolveSafe = (rel: string) => {
       const target = path.resolve(rootPath, rel || '.');
@@ -665,7 +706,7 @@ export class WorkflowEngine {
       });
     }
 
-    const tools = this.buildWorkspaceTools();
+    const tools = this.buildWorkspaceTools(d.toolPolicy ?? 'all');
     const messages: any[] = [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: task },
@@ -686,7 +727,10 @@ export class WorkflowEngine {
     );
 
     const callWithFailover = async (reqMessages: any[], turnNum: number): Promise<{ json: any; provider: string; model: string; latencyMs: number }> => {
-      let lastErr = '';
+      // Collect every candidate's failure, not just the last one: reporting
+      // only the final error masks the real cause (e.g. the requested provider
+      // failed first and a fallback's 429 was surfaced instead).
+      const failures: string[] = [];
       for (let attempt = 0; attempt < 2; attempt++) {
         for (const candidate of providerChain) {
           const candKey = authManager.getApiKey(candidate.provider);
@@ -728,18 +772,20 @@ export class WorkflowEngine {
               return { json, provider: candidate.provider, model: json.model || candidate.model, latencyMs };
             }
             const errText = await res.text();
-            lastErr = `${candidate.provider} (${candidate.model}) HTTP ${res.status}: ${errText.slice(0, 240)}`;
-            log.warn(`[WorkflowEngine] ${lastErr}`);
+            const msg = `${candidate.provider} (${candidate.model}) HTTP ${res.status}: ${errText.slice(0, 240)}`;
+            failures.push(msg);
+            log.warn(`[WorkflowEngine] ${msg}`);
           } catch (err: any) {
-            lastErr = `${candidate.provider} (${candidate.model}) error: ${err?.message || String(err)}`;
-            log.warn(`[WorkflowEngine] ${lastErr}`);
+            const msg = `${candidate.provider} (${candidate.model}) error: ${err?.message || String(err)}`;
+            failures.push(msg);
+            log.warn(`[WorkflowEngine] ${msg}`);
           }
         }
         if (attempt === 0) {
           await sleep(6500);
         }
       }
-      throw new Error(lastErr || 'All workflow LLM providers failed');
+      throw new Error(failures.length ? failures.join(' | ') : 'All workflow LLM providers failed');
     };
 
     for (let turn = 0; turn < maxTurns; turn++) {
@@ -794,7 +840,7 @@ export class WorkflowEngine {
         } catch {
           parsedArgs = {};
         }
-        const toolResult = await this.executeWorkspaceTool(node.id, fnName, parsedArgs);
+        const toolResult = await this.executeWorkspaceTool(node.id, fnName, parsedArgs, d.toolPolicy ?? 'all');
         messages.push({
           role: 'tool',
           tool_call_id: tc.id,
