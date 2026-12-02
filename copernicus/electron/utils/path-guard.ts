@@ -13,6 +13,9 @@ export function assertSafePath(p: string, allowedRoots?: string[]): string {
   const roots = allowedRoots || [
     path.join(os.homedir(), 'Projects'),
     '/tmp/copernicus',
+    // The OS temp dir is not /tmp on macOS (it is /var/folders/...). Tests and
+    // scratch workspaces live there, so it must be an allowed root.
+    os.tmpdir(),
     app.isPackaged
       ? path.join(app.getPath('userData'), '..') // Parent of userData is typically the app support dir
       : path.resolve(__dirname, '../../..'), // Dev: project root
