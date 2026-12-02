@@ -72,9 +72,9 @@ This file is auto-generated. Run `make backlog` to update.
 | #158 | Project Memory Buffer | COMPLETED | HIGH |
 | #159 | Settings Panel Rebuild | COMPLETED | HIGH |
 | #160 | Story-Backed Sqlite Kanban Persistence | COMPLETED | HIGH |
-| #161 | Jules Agent Harness | COMPLETED | HIGH |
+| #161 | Agent Harness | COMPLETED | HIGH |
 | #163 | Ipc Error Handling Conformance | COMPLETED | HIGH |
-| #164 | Jules Session Panel And Webview | COMPLETED | HIGH |
+| #164 | Session Panel And Webview | COMPLETED | HIGH |
 | #165 | Terminal Split And Productivity Features | COMPLETED | HIGH |
 | #166 | Touch Bar Hardening And Configuration | COMPLETED | HIGH |
 | #050 | Implement Agent Tool Use | DONE | High |
@@ -111,7 +111,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #084 | Atlas Distribution | COMPLETE | N/A |
 | #089 | Atlas Status Bar | COMPLETE | N/A |
 | #563 | Stitch Setup Doc Sdk Update | COMPLETE | N/A |
-| #564 | Jules Streaming Monitor | COMPLETE | N/A |
+| #564 | Streaming Monitor | COMPLETE | N/A |
 | #576 | Fix Is Repo Targeted Loop | COMPLETE | N/A |
 | #577 | Wizard Workspace Validation | COMPLETE | N/A |
 | #578 | Wizard Handoff Workingdir Race | COMPLETE | N/A |
@@ -134,7 +134,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #695 | Flask Backend Notebooklm Missing Module | COMPLETE | N/A |
 | #9999 | Test | REVIEW | N/A |
 | #703 | Pre Commit Secret Scanner | APPROVED FOR IMPLEMENTATION | P1 — Security hardening |
-| #210 | Jules Session Badge On Kanban Cards | CANCELLED | P1 |
+| #210 | Session Badge On Kanban Cards | CANCELLED | P1 |
 | #594 | Auto-Mode Classifier Hit Logger | CANCELLED — auto mode not available on current account tier | P2 |
 | #167 | Terminals Management | COMPLETE | P0 — Blocker |
 | #168 | Typescript Cleanup | COMPLETE | P0 — Blocks `npx tsc --noEmit` clean exit |
@@ -156,7 +156,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #184 | Command Center View | COMPLETE | P1 |
 | #185 | Designer Canvas Unification | COMPLETE | P1 |
 | #186 | Card Workflow Assignment | COMPLETE | P1 |
-| #187 | Jules Pr Manager Workflow | COMPLETE | P1 |
+| #187 | Pr Manager Workflow | COMPLETE | P1 |
 | #188 | Copernicus Guide Persona | COMPLETE | P1 |
 | #189 | Lsp Monaco Chatpanel Wiring | COMPLETE | P1 |
 | #190 | Mcp Settings Tab | COMPLETE | P2 |
@@ -176,7 +176,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #229 | Lsp-Optimized Rag Indexing And Cross-Model Retrieval | COMPLETE | P0 |
 | #230 | Agent Branch And Patch Workflow | COMPLETE | P1 |
 | #231 | Activity Bar Vt Compliance | COMPLETE | P1 |
-| #232 | Strict Orchestrator Delegation And Jules Integration | COMPLETE | P1 |
+| #232 | Strict Orchestrator Delegation And Integration | COMPLETE | P1 |
 | #233 | Generic Handoff Signal And Centralized Comms Bus | COMPLETE | P1 |
 | #234 | Application Shell Hardening — Header, Activitybar, Session Dialog | COMPLETE | P1 |
 | #235 | Container Runtime Viewer — Docker And Vm Integration | COMPLETE | P1 |
@@ -432,7 +432,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #518 | Situational Handoff Type Detection And Routing | COMPLETE | P1 |
 | #519 | Agent Role Taxonomy Node Types In Workflow Engine | COMPLETE | P1 |
 | #520 | Stitch Mcp Api Key Auth Support | COMPLETE | P1 |
-| #521 | Jules Api Ipc Wiring And Sourcecontext Fix | COMPLETE | P1 |
+| #521 | Api Ipc Wiring And Sourcecontext Fix | COMPLETE | P1 |
 | #522 | Nlm Tools Safari Extension Port | COMPLETE | P1 |
 | #523 | Notebooklm Mcp Intelligence Bridge | COMPLETE | P1 |
 | #524 | Cross Platform Daemon Installer | COMPLETE | P1 — Infrastructure |
@@ -442,7 +442,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #529 | End User Documentation Suite | COMPLETE | P1 — Feature |
 | #530 | Documentation Screenshot Capture | COMPLETE | P2 — Feature |
 | #531 | Sprint Finishing Ceremony Workflow | COMPLETE | P1 — Feature |
-| #532 | Jules Pr Auto Review Gate | COMPLETE | P0 — Blocker |
+| #532 | Pr Auto Review Gate | COMPLETE | P0 — Blocker |
 | #533 | Pre Dispatch Story Spec Validator | COMPLETE | P0 — Infrastructure / Quality Gate |
 | #534 | Living Spec Auto Update | COMPLETE | P1 — Quality |
 | #535 | Non Blueprint Views Black Screen Regression | COMPLETE | P0 — Blocker |
@@ -472,7 +472,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #559 | Genesis Cycling Placeholder Animation | COMPLETE | P3 |
 | #560 | Wizard Copernicus Narration Scaffold | COMPLETE | P3 |
 | #561 | Wizard Embedded Cli Terminal | COMPLETE | P3 |
-| #562 | Jules Sdk Client Migration | COMPLETE | P2 |
+| #562 | Sdk Client Migration | COMPLETE | P2 |
 | #565 | Kb Activity Bar View Scaffold | COMPLETE | P1 |
 | #566 | Kb Content Storage Seeding | COMPLETE | P1 |
 | #567 | Kb Browse Article View | COMPLETE | P1 |
@@ -494,7 +494,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #604 | Replace Anthropic Pr Review With Ollama Structured Output | COMPLETE | P1 |
 | #605 | Ollama Native Coder Agent With Tool Loop | COMPLETE | P1 |
 | #606 | Project Target Device Configuration | COMPLETE | P1 |
-| #607 | Agent Daemon Jules Sdk Handler | COMPLETE | P1 |
+| #607 | Agent Daemon Sdk Handler | COMPLETE | P1 |
 | #608 | Agent Registry Capability Gated Tokens | COMPLETE | P1 |
 | #609 | Intel View Has No Escape Or Back Navigation | COMPLETE | P2 |
 | #610 | Working Set Memory Fetch Fails With Too Few Parameter Values On Startup | COMPLETE | P2 |
@@ -529,7 +529,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #641 | Agent Hub — User As Agent Kanban Sync | COMPLETE | P1 |
 | #642 | Agent Hub — Token Health Monitoring And Loop Operator | COMPLETE | P1 |
 | #643 | Agent Hub — Data-Driven Model Selection At Mint | COMPLETE | P2 |
-| #644 | Agent Hub — Jules Adapter | COMPLETE | P1 |
+| #644 | Agent Hub — Adapter | COMPLETE | P1 |
 | #645 | Agent Hub — Ccr Adapter | COMPLETE | P1 |
 | #646 | Agent Hub — Org Chart Ui | COMPLETE | P2 |
 | #647 | Agent Hub — Hub Ledger View | COMPLETE | P2 |
@@ -539,7 +539,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #651 | Ship-Ready Defaults And Gemma4 Configuration Guide | COMPLETE | P1 |
 | #652 | Mlx Native Inference — Apple Silicon Provider | COMPLETE | P1 |
 | #653 | Dead Code And Artifact Purge | COMPLETE | P2 |
-| #654 | Jules Dispatch Branch Aware | COMPLETE | P1 |
+| #654 | Dispatch Branch Aware | COMPLETE | P1 |
 | #655 | Fix 631 Genai Toolbox Rework | COMPLETE | P0 |
 | #656 | Daemon Merge Gate Human Review | COMPLETE | P0 |
 | #657 | Turso Libsql State Ledger | COMPLETE | P1 |
@@ -578,7 +578,7 @@ This file is auto-generated. Run `make backlog` to update.
 | #696 | Eliminate Rollup Mixed Static Dynamic Import Warnings | COMPLETE | P2 |
 | #697 | Suppress Build Config Module Type Warnings Postcss Esm Vite Cjs Deprecation | COMPLETE | P2 |
 | #698 | Fix E2E Fixture Wizard Bypass Settingsstore Pre Ready Initialization Fails With User Data Dir In Electron 41 | COMPLETE | P1 |
-| #699 | Jules Freebie Batch Code Quality Hardening And Test Coverage | COMPLETE | P2 |
+| #699 | Freebie Batch Code Quality Hardening And Test Coverage | COMPLETE | P2 |
 | #700 | Upgrade Tailwind Css From V3 To V4 | COMPLETE | P2 |
 | #701 | Fix Onboarding E2E Test Wizard Next Button Requires Field Input Before Click | COMPLETE | P2 |
 | #702 | Claude Code File Deny Rules | COMPLETE | P1 — Security hardening |

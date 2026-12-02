@@ -19,6 +19,7 @@ venv.bak/
 # Node
 node_modules/
 dist/
+copernicus/coverage/
 out/
 .npm
 .eslintcache
