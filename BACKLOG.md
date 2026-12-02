@@ -583,13 +583,33 @@ This file is auto-generated. Run `make backlog` to update.
 | #701 | Fix Onboarding E2E Test Wizard Next Button Requires Field Input Before Click | COMPLETE | P2 |
 | #702 | Claude Code File Deny Rules | COMPLETE | P1 — Security hardening |
 | #704 | E2E Test Env Pattern | COMPLETE | P1 — Security hardening |
+| #707 | Ci Tsc Zero Error Gate | COMPLETE | P1 — Ship gate |
+| #708 | Ci Playwright E2E On Push | COMPLETE | P1 — Ship gate |
+| #709 | Ipc Envelope Contract Tests | COMPLETE | P1 — Core infrastructure coverage |
+| #710 | Kanban Flow Tests | COMPLETE | P1 — Core flow coverage |
+| #711 | Agent Dispatch Tests | COMPLETE | P1 — Core flow coverage |
+| #713 | E2E Story Wizard Spec | COMPLETE | P1 — Core flow coverage |
+| #714 | Backend Llm Router Tests | COMPLETE | P1 — Core flow coverage |
+| #716 | E2E Kanban Drag Spec | COMPLETE | P1 — Core flow coverage |
+| #717 | Terminal Panel Tests | COMPLETE | P1 — Core flow coverage |
+| #718 | Chat Panel Tests | COMPLETE | P1 — Core flow coverage |
+| #719 | E2E Agent Run Spec | COMPLETE | P1 — Core flow coverage |
+| #720 | Backend Registry Hot Swap Tests | COMPLETE | P1 — Core flow coverage |
+| #721 | Tsc Handler Undefined Errors | COMPLETE | P0 — Blocks CI tsc gate (Story 707) |
+| #722 | Tsc Missing Module Security Test | COMPLETE | P0 — Blocks CI tsc gate (Story 707) |
+| #723 | Tsc Mock Type Mismatches | COMPLETE | P0 — Blocks CI tsc gate (Story 707) |
+| #724 | Tsc Security Test Cleanup | COMPLETE | P1 — Blocks tsc gate |
 | #726 | Renderer Ipc Compliance Sweep | COMPLETE | P1 — Open source release gate |
+| #727 | Worktree Handler Tests | COMPLETE | P1 — Core flow coverage |
 | #728 | Kanban Story Filter | COMPLETE | P2 — Feature |
 | #729 | Fix Active Indicator Underline | COMPLETE | P2 — Visual polish |
 | #730 | Remove Console Logs | COMPLETE | P2 — Code cleanup |
 | #731 | Backend Flask Route Tests | COMPLETE | P1 |
 | #732 | Fix Terminal Send Regression | COMPLETE | P1 — Regression fix |
 | #732 | Stories Input Validation | COMPLETE | P0 (BLOCK) |
+| #733 | Terminal Docker Id Sanitization | COMPLETE | P0 (BLOCK) |
+| #735 | File Handlers Assert Safe Path | COMPLETE | P0 (BLOCK) |
+| #738 | Google Provider Import Fix | COMPLETE | P0 — Test suite broken |
 | #127 | Splash Wizard Ipc Handlers | COMPLETED | P0 — Blocks first-run onboarding |
 | #128 | Splash Fullscreen Frameless | COMPLETED | P1 — First-run visual quality |
 | #129 | Wizard Completion Loop | COMPLETED | P0 — Blocks onboarding |
@@ -615,35 +635,15 @@ This file is auto-generated. Run `make backlog` to update.
 | #705 | Context Authority Layer | DRAFT | P1 — Token efficiency / infrastructure |
 | #736 | Renderer As Any Type Safety Audit | DRAFT | P1 — Code quality |
 | #737 | Electron Ipc As Any Cleanup | DRAFT | P1 — Type safety |
-| #738 | Google Provider Import Fix | DRAFT | P0 — Test suite broken |
 | #739 | Security Test Coverage | DRAFT | P1 — Security verification |
 | #575 | Agent Break Room | DRAFT — Phase 7 | P3 — Easter Egg / Delight |
 | #592 | Intelligence Sync Retarget Provider Injection | IN PROGRESS | P2 |
 | #684 | Electron 28 To 41 Migration | IN PROGRESS | P3 |
 | #706 | Ci Pytest Coverage Gate | IN PROGRESS | P1 — Ship gate |
 | #725 | Ipc Handler Compliance Sweep | IN PROGRESS | P1 — Open source release gate |
-| #727 | Worktree Handler Tests | IN PROGRESS | P1 — Core flow coverage |
-| #709 | Ipc Envelope Contract Tests | READY | P1 — Core infrastructure coverage |
-| #710 | Kanban Flow Tests | READY | P1 — Core flow coverage |
-| #711 | Agent Dispatch Tests | READY | P1 — Core flow coverage |
 | #712 | Backend Agent Session Tests | READY | P1 — Core flow coverage |
-| #713 | E2E Story Wizard Spec | READY | P1 — Core flow coverage |
-| #714 | Backend Llm Router Tests | READY | P1 — Core flow coverage |
 | #715 | Settings Persistence Tests | READY | P1 — Core flow coverage |
-| #716 | E2E Kanban Drag Spec | READY | P1 — Core flow coverage |
-| #717 | Terminal Panel Tests | READY | P1 — Core flow coverage |
-| #718 | Chat Panel Tests | READY | P1 — Core flow coverage |
-| #719 | E2E Agent Run Spec | READY | P1 — Core flow coverage |
-| #720 | Backend Registry Hot Swap Tests | READY | P1 — Core flow coverage |
-| #721 | Tsc Handler Undefined Errors | READY | P0 — Blocks CI tsc gate (Story 707) |
-| #722 | Tsc Missing Module Security Test | READY | P0 — Blocks CI tsc gate (Story 707) |
-| #723 | Tsc Mock Type Mismatches | READY | P0 — Blocks CI tsc gate (Story 707) |
-| #724 | Tsc Security Test Cleanup | READY | P1 — Blocks tsc gate |
-| #733 | Terminal Docker Id Sanitization | READY | P0 (BLOCK) |
 | #734 | Docs Path Validation Consolidation | READY | P0 (BLOCK) |
-| #735 | File Handlers Assert Safe Path | READY | P0 (BLOCK) |
-| #708 | Ci Playwright E2E On Push | READY (e2e.yml already exists — needs AC verification) | P1 — Ship gate |
-| #707 | Ci Tsc Zero Error Gate | READY (gate exists in pr-validation.yml — AC needs verification vs actual CI) | P1 — Ship gate |
 | #526 | Mcp Server Persistent Service | SUPERSEDED — by Story 527 (Copernicus MCP Hub absorbs this scope entirely) | P1 — Infrastructure |
 | #393 | Designer Canvasobject Copernicus Design Tokens | SUPERSEDED — by story 397 (System A files deleted) | P1 |
 
