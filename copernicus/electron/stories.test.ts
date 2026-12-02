@@ -13,6 +13,7 @@ vi.mock('node:fs', async () => {
       writeFileSync: vi.fn(),
       renameSync: vi.fn(),
       readFileSync: vi.fn(),
+      statSync: vi.fn(),
       watch: vi.fn(),
       readdirSync: vi.fn(),
     }
@@ -106,5 +107,28 @@ describe('StoriesManager', () => {
 
     // isRepoTargeted should return true because storiesPath is targeted
     expect(manager.isRepoTargeted()).toBe(true);
+  });
+
+  it('syncFromDisk imports YAML frontmatter using js-yaml 4', () => {
+    const storyContent = `---
+title: Disk Story
+status: READY
+type: Feature
+priority: P1
+---
+
+# Disk Story
+`;
+    (fs.readdirSync as any).mockReturnValue(['story_901.md']);
+    (fs.statSync as any).mockReturnValue({ mtimeMs: Date.now() });
+    (fs.readFileSync as any).mockReturnValue(storyContent);
+
+    expect(manager.syncFromDisk()).toBe(1);
+    expect(ledgerMock.upsertStory).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'story_901',
+      title: 'Disk Story',
+      status: 'READY',
+      body_md: storyContent,
+    }));
   });
 });

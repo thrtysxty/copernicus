@@ -8,6 +8,18 @@ import log from './utils/logger'
 import matter from 'gray-matter'
 import yaml from 'js-yaml'
 
+// gray-matter defaults to js-yaml 3's safeLoad. Vite can flatten that
+// dependency to the app's js-yaml 4, where safeLoad no longer exists.
+// Pin both parser functions so disk imports work in dev and bundled builds.
+const parseStoryMarkdown = (input: string) => matter(input, {
+  engines: {
+    yaml: {
+      parse: (source: string) => (yaml.load(source) ?? {}) as Record<string, unknown>,
+      stringify: yaml.dump,
+    },
+  },
+})
+
 interface Story {
   id: string
   title: string
@@ -147,7 +159,7 @@ export class StoriesManager {
 
   private _parseStoryRecord(filename: string, content: string): StoryRecord {
     const id = filename.replace('.md', '')
-    const { data, content: body } = matter(content)
+    const { data, content: body } = parseStoryMarkdown(content)
 
     const titleMatch = body.match(/^#\s+(.+)$/m)
     const title = data.title || (titleMatch ? titleMatch[1]! : id)
@@ -234,7 +246,7 @@ export class StoriesManager {
       }).catch(err => log.error('[StoriesManager] Failed to trigger documentation generation:', err));
     }
 
-    const { data, content } = matter(record.body_md)
+    const { data, content } = parseStoryMarkdown(record.body_md)
     const updatedData = { ...data, status: newStatus }
     const updatedBody = `---\n${yaml.dump(updatedData)}---\n\n${content}`
 
@@ -356,7 +368,7 @@ ${ac ? ac : `- [ ] Implement ${title}`}
     const finalValue = (value === '— none —' || value === '(none)') ? '(none)' : String(value)
     const dbValue = finalValue === '(none)' ? null : (field === 'flagged' ? (value === true || value === 'true') : finalValue)
 
-    const { data, content } = matter(record.body_md)
+    const { data, content } = parseStoryMarkdown(record.body_md)
     const fieldMap: Record<string, string> = {
       priority: 'priority',
       type: 'type',
@@ -383,7 +395,7 @@ ${ac ? ac : `- [ ] Implement ${title}`}
     if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true })
 
     const archivePath = path.join(archiveDir, path.basename(record.file_path))
-    const { data, content } = matter(record.body_md)
+    const { data, content } = parseStoryMarkdown(record.body_md)
     const updatedData = { ...data, status: 'COMPLETE' }
     const archivedBody = `---\n${yaml.dump(updatedData)}---\n\n${content}`
 
