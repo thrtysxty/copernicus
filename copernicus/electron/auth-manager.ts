@@ -207,45 +207,11 @@ export class AuthManager {
     }
   }
 
-  private readSecretFromDotSecrets(envVarName: string): string | null {
-    const candidates = [path.join(os.homedir(), '.secrets'), '/Users/dadmin/.secrets'];
-    for (const secretsPath of candidates) {
-      if (!fs.existsSync(secretsPath)) continue;
-      try {
-        const lines = fs.readFileSync(secretsPath, 'utf-8').split(/\r?\n/);
-        for (const rawLine of lines) {
-          let line = rawLine.trim();
-          if (!line || line.startsWith('#')) continue;
-          if (line.startsWith('export ')) line = line.slice(7).trim();
-          if (line.startsWith(`${envVarName}=`)) {
-            const val = line.slice(envVarName.length + 1).trim().replace(/^["']|["']$/g, '');
-            if (val && !val.includes('...')) return val;
-          }
-        }
-      } catch {
-        // ignore unreadable secrets file
-      }
-    }
-    return null;
-  }
-
   private getFileKey(provider: ProviderType): string | null {
-    const secretsMap: Record<string, string> = {
-      groq: 'GROQ_API_KEY',
-      openrouter: 'OPENROUTER_API_KEY',
-      nvidia: 'NVIDIA_API_KEY',
-      openai: 'OPENAI_API_KEY',
-      anthropic: 'ANTHROPIC_API_KEY',
-      google: 'GOOGLE_API_KEY',
-      ollama: 'OLLAMA_API_KEY',
-      'ollama-cloud': 'OLLAMA_API_KEY',
-      jules: 'JULES_API_KEY',
-    };
-    const mappedVar = secretsMap[provider];
-    if (mappedVar) {
-      const fromSecrets = this.readSecretFromDotSecrets(mappedVar);
-      if (fromSecrets) return fromSecrets;
-    }
+    // NOTE: plaintext key files (e.g. ~/.secrets) are intentionally NOT read.
+    // API keys must come from encrypted safeStorage (storeApiKey), the process
+    // environment, or an OS/CLI-managed credential file below. This removes the
+    // plaintext-on-disk exposure path.
     if (provider === 'google' || provider === 'jules') {
       const geminiPath = path.join(os.homedir(), '.gemini', 'oauth_creds.json');
       if (fs.existsSync(geminiPath)) {
