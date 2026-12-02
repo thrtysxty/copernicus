@@ -60,9 +60,6 @@ copernicus/better_sqlite3.node
 # Session logs
 docs/sessions/
 
-# Jules daemon state
-scripts/agent-daemon/.jules/
-
 # Databases
 *.db
 *.sqlite3
@@ -117,9 +114,6 @@ scripts/harnesses.json
 scripts/install-daemon.ps1
 scripts/install-daemon.sh
 scripts/ipc-lint.sh
-scripts/jules-preflight.sh
-scripts/jules.db
-scripts/jules_assign.sh
 scripts/mcp_hub.py
 scripts/mcp_server.py
 scripts/stitch_dispatch.mjs
@@ -143,7 +137,6 @@ workflow/
 docs/planning/
 docs/SLOGANS.md
 docs/WORKFLOW_COMPOSER.md
-docs/guides/JULES_ENGINEERING_STANDARDS.md
 docs/guides/SOP_PRODUCT_SESSION.md
 
 # Root-level dev noise
@@ -167,14 +160,12 @@ skills-lock.json
 .claude/tasks/
 .claude/hooks/
 .claude/rules/dispatch.md
-.claude/rules/jules-daemon.md
 .claude/rules/completion-protocol.md
 .claude/rules/codebase-memory.md
 .claude/rules/tavily.md
 .claude/rules/token-efficiency.md
 .claude/rules/ui-dispatch.md
 .claude/skills/archive/
-.claude/skills/babysit-jules/
 .claude/skills/create-agent
 .claude/skills/deployer/
 .claude/skills/junior/
@@ -201,7 +192,6 @@ docs/reference/AGENT_SANDBOXING_SPIKE.md
 docs/reference/CLAUDE_CODE_ROUTER.md
 docs/reference/COMPLETION_PROTOCOL.md
 docs/reference/INSTALLER_SETUP.md
-docs/reference/JULES_SETUP.md
 docs/reference/KNOWLEDGE_BASE_VISION.md
 docs/reference/PAIR_TEST_PROTOCOL.md
 docs/reference/PERSONA_MODEL_MATRIX.md

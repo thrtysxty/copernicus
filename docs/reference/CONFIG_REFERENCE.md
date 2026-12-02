@@ -11,7 +11,6 @@ The `~/.secrets` file, located in your home directory, is used to store sensitiv
 **Example Content**:
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
-export JULES_API_KEY="YOUR_JULES_API_KEY"
 export GITHUB_TOKEN="ghp_..."
 export OPENAI_API_KEY="sk-..."
 export OPENROUTER_API_KEY="sk-or-..."
@@ -25,8 +24,7 @@ export TAVILY_API_KEY="tvly-..."
 | Key | Purpose | How to Obtain / Where Used |
 | :---------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
 | `ANTHROPIC_API_KEY` | API key for Anthropic models (Claude). | Obtain from [Anthropic Console](https://console.anthropic.com/). Used for Claude-based inference. |
-| `JULES_API_KEY` | API key for the Jules async coding agent. | Obtain from [Jules Console](https://jules.google.com/settings). Used for dispatching stories to Jules. |
-| `GITHUB_TOKEN` | GitHub Personal Access Token. | Generate from [GitHub Developer Settings](https://github.com/settings/tokens). Used for GitHub API interactions (e.g., PR creation by Jules). |
+| `GITHUB_TOKEN` | GitHub Personal Access Token. | Generate from [GitHub Developer Settings](https://github.com/settings/tokens). Used for GitHub API interactions (e.g., PR creation and review). |
 | `OPENAI_API_KEY` | API key for OpenAI models (GPT-4, GPT-3.5). | Obtain from [OpenAI Platform](https://platform.openai.com/). Used for OpenAI-based inference. |
 | `OPENROUTER_API_KEY` | API key for OpenRouter, aggregating multiple models. | Obtain from [OpenRouter](https://openrouter.ai/keys). Used for routing to various models. |
 | `DEEPINFRA_API_KEY` | API key for DeepInfra models. | Obtain from [DeepInfra](https://deepinfra.com/). Used for cost-efficient open-weight inference. |
@@ -55,9 +53,6 @@ The `config.env` file contains environment variables that configure the Copernic
 # Log level: DEBUG | INFO | WARNING | ERROR (default: INFO)
 # COPERNICUS_LOG_LEVEL=INFO
 
-# Jules daemon polling interval in seconds (default: 30)
-# JULES_POLL_INTERVAL=30
-
 # Developer hourly rate for CapEx cost attribution in USD (default: 150)
 # DEVELOPER_RATE=150
 ```
@@ -69,7 +64,6 @@ The `config.env` file contains environment variables that configure the Copernic
 | `OLLAMA_BASE_URL` | (blank) | Valid URL (e.g., `http://localhost:11434`) | Specifies the URL of a remote Ollama inference server. If blank, it defaults to `http://localhost:11434`. |
 | `COPERNICUS_BACKEND_PORT` | `5001` | Any valid unoccupied port number. | The port on which the Flask backend API listens. |
 | `COPERNICUS_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` | Sets the logging verbosity for the Copernicus application. |
-| `JULES_POLL_INTERVAL` | `30` | Positive integer (seconds). | The interval at which the `jules_daemon.py` script polls for active Jules sessions. |
 | `DEVELOPER_RATE` | `150` | Positive number (USD/hr). | The hourly rate used for calculating CapEx (Capital Expenditure) costs for developer time in the financial telemetry. |
 
 **To Set Up**: The `bash scripts/dev-setup.sh` script typically handles the creation and initial population of this file.

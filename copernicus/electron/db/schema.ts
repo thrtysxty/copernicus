@@ -24,7 +24,7 @@ export const SCHEMA = {
       assigned_to   TEXT,                   -- model/agent
       blocked_by    TEXT DEFAULT '[]',      -- JSON array e.g. '["story_157"]'
       blocks        TEXT DEFAULT '[]',      -- JSON array e.g. '["story_160"]'
-      workflow_id   TEXT,                   -- workflow template id e.g. 'jules-pr-manager'
+      workflow_id   TEXT,                   -- workflow template id
       body_md       TEXT NOT NULL DEFAULT '',
       file_path     TEXT NOT NULL DEFAULT '',
       date          TEXT,
@@ -159,27 +159,6 @@ export const SCHEMA = {
     CREATE INDEX IF NOT EXISTS idx_model_calls_panel
       ON model_calls(panel_id, created_at DESC);
   `,
-  jules_sessions: `
-    CREATE TABLE IF NOT EXISTS jules_sessions (
-      id              TEXT PRIMARY KEY,      -- Jules session UUID
-      story_id        TEXT NOT NULL,         -- e.g. 'story_159'
-      repo            TEXT NOT NULL,         -- GitHub repo full name: 'owner/repo'
-      branch          TEXT NOT NULL,         -- target branch sent to Jules
-      prompt_hash     TEXT,                  -- SHA-1 of prompt (dedup / audit)
-      status          TEXT NOT NULL DEFAULT 'pending',
-      pr_url          TEXT,
-      pr_number       INTEGER,
-      activities_json TEXT,                  -- latest raw activity payload
-      last_search_context TEXT,             -- Top 5 RAG chunks from last search
-      started_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-      completed_at    DATETIME,
-      error_message   TEXT
-    );
-    CREATE INDEX IF NOT EXISTS idx_jules_sessions_story
-      ON jules_sessions(story_id, started_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_jules_sessions_status
-      ON jules_sessions(status);
-  `,
   review_sessions: `CREATE TABLE IF NOT EXISTS review_sessions (
     id TEXT PRIMARY KEY,
     session_id TEXT NOT NULL,
@@ -294,7 +273,7 @@ export const SCHEMA = {
       episode_id     TEXT PRIMARY KEY,
       timestamp      TEXT NOT NULL,
       story_id       TEXT REFERENCES stories(id),
-      agent          TEXT NOT NULL DEFAULT 'jules',
+      agent          TEXT NOT NULL DEFAULT 'agent',
       task           TEXT NOT NULL DEFAULT '',
       approach       TEXT NOT NULL DEFAULT '',
       outcome        TEXT NOT NULL DEFAULT '',

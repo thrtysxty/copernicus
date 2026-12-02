@@ -64,7 +64,7 @@ The Kanban board (Blueprint F1, left panel) shows all stories organised by pipel
 | Lane | Meaning |
 |---|---|
 | DRAFT | Written, not yet approved for dispatch |
-| APPROVED FOR IMPLEMENTATION | Ready to dispatch to Jules or Gemini |
+| APPROVED FOR IMPLEMENTATION | Ready to dispatch to an agent |
 | IN PROGRESS | Agent is currently implementing |
 | REVIEW | PR open, awaiting review gate verdict |
 | COMPLETE | Merged, verified, and archived |
@@ -124,13 +124,13 @@ Press `Enter` to run the selected result. Press `Esc` to close without action.
 
 ## 6. Agent Review Panel
 
-When an agent (Jules or Gemini) opens a PR, the Agent Review panel appears in Blueprint view (F1, right column).
+When an agent (such as Gemini) opens a PR, the Agent Review panel appears in Blueprint view (F1, right column).
 
 **Diff view:** Changes are syntax-highlighted. Added lines are green; removed lines are red. Modified files are listed in the sidebar.
 
 **Run tsc:** Click **Run tsc** to trigger a TypeScript type-check against the PR branch. Zero errors is the hard gate before approval.
 
-**Approve:** Click **Approve** to trigger the jules daemon's merge flow. The PR merges, the story status moves to COMPLETE.
+**Approve:** Click **Approve** to trigger the merge flow. The PR merges, the story status moves to COMPLETE.
 
 **Request Rework:** Click **Request Rework** and enter your notes. The feedback is sent back to the agent as a follow-up task. The PR stays open.
 
@@ -168,7 +168,7 @@ Open Settings from the activity bar (gear icon) or the app menu.
 | **Providers** | API keys and base URLs for each AI provider |
 | **MCP Servers** | Register MCP tool servers; test connectivity |
 | **Security** | Git push protection rules, secret scan config |
-| **Background Services** | Register/unregister Jules daemon and backend services |
+| **Background Services** | Register/unregister backend services |
 | **Git** | Default branch, repo targeting, trusted repositories |
 
 API keys are encrypted using Electron's `safeStorage` before being written to disk. They are never stored in plain text.

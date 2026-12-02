@@ -52,9 +52,6 @@ describe('deps.ts', () => {
       llmService: unknown
       lspManager: unknown
       backendManager: unknown
-      julesClient: unknown
-      julesMonitor: unknown
-      julesManager: unknown
       genesisRunner: unknown
       scaffoldRunner?: unknown
       layoutStore: unknown
@@ -63,7 +60,6 @@ describe('deps.ts', () => {
       runRAGBenchmark: unknown
       getPlaywright: unknown
       LOG_DIR: string
-      dispatchJulesSession: unknown
       createTouchBar: unknown
       DEFAULT_TOUCH_BAR_CONFIG: unknown
       touchBarCleanup: { remove: () => void } | null

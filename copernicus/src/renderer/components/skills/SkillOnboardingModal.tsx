@@ -88,7 +88,7 @@ export const SkillOnboardingModal: React.FC<SkillOnboardingModalProps> = ({ stac
 
         <div className="p-5 flex-1 overflow-y-auto">
           <p className="text-[11px] text-zinc-400 mb-4 leading-relaxed">
-            Based on your detected stack, we recommend creating the following AI agent skills. These skills give Jules specific context on how to work within this repository.
+            Based on your detected stack, we recommend creating the following AI agent skills. These skills give agents specific context on how to work within this repository.
           </p>
 
           <div className="space-y-2">

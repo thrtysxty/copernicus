@@ -72,7 +72,7 @@ Next step: <exact action if FAIL or PARTIAL>
 
 Run this skill when:
 - About to declare a story COMPLETE
-- After a Gemini/Jules PR is merged and you want confirmation before closing
+- After a Gemini PR is merged and you want confirmation before closing
 - When a reviewer flags a concern and you need to investigate
 
 Anti-rationalization applies to you too — do not call PASS without running the checks.

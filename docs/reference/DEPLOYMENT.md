@@ -79,8 +79,6 @@ bash scripts/install-daemon.sh
 powershell scripts/install-daemon.ps1
 ```
 
-On first launch of the packaged app, Copernicus offers a toast prompt to register the Jules daemon automatically. Click **Register** or use the terminal command above.
-
 See `docs/help/BACKGROUND_SERVICES_GUIDE.md` for full registration, verification, and uninstall steps.
 
 ---
@@ -104,7 +102,6 @@ See `docs/help/BACKGROUND_SERVICES_GUIDE.md` for full registration, verification
 | Location | Contents |
 |---|---|
 | `~/Library/Application Support/copernicus/logs/` | Electron main process (`electron-log`) |
-| `/tmp/jules-daemon.log` | Jules daemon stdout/stderr |
 | Flask console | Backend request log (stdout when run via `make dev`) |
 
 Open logs from inside the IDE: **App menu → Open Log File**, or via the Engine Room terminal.

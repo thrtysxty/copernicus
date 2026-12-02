@@ -10,7 +10,7 @@
  * - devtime:*, ledger:*, oauth:*, auth:*
  * - git:*, mcp:*, chat:*, memory:*
  * - stories:*, kanban:*, fs:*, terminal:*
- * - lsp:*, workflow:*, extension:*, jules:*
+ * - lsp:*, workflow:*, extension:*
  * - security:*, db:*
  */
 

@@ -8,7 +8,6 @@ import type { StateLedger } from '../db/state-ledger';
 import type { FSManager } from '../fs-manager';
 import type { TriggerNodeData } from './types';
 import type { BrowserWindow } from 'electron';
-import type { JulesManager } from '../jules/jules-manager';
 import type { GithubManager } from '../github-manager';
 import type { StoriesManager } from '../stories';
 import { ExtensionRegistry } from '../extensions/ExtensionRegistry'; // Import as a concrete class
@@ -31,7 +30,6 @@ export interface EngineServices {
   stateLedger: StateLedger;
   fsManager: FSManager;
   win: BrowserWindow;
-  julesManager: JulesManager;
   githubManager: GithubManager;
   storiesManager: StoriesManager;
   lspManager: import('../lsp/lsp-manager').LspManager;
@@ -988,23 +986,6 @@ export class WorkflowEngine {
           default:
             throw new Error(`browser-action: unknown action: ${action}`)
         }
-      }
-      case 'jules-watch': {
-        const sessionId = this.context.get('__julesSessionId')
-        if (!sessionId) throw new Error('jules-watch: __julesSessionId not in context')
-        const { julesManager } = this.services
-        let jStatus = 'pending'
-        while (jStatus === 'pending' || jStatus === 'running') {
-          await sleep(30_000)
-          const session = await julesManager.getSessionStatus(sessionId)
-          if (!session) throw new Error(`jules-watch: session ${sessionId} not found`)
-          jStatus = session.status
-          if (session.pr_number != null) this.context.set('__prNumber', String(session.pr_number))
-          if (session.pr_url)   this.context.set('__prUrl',  session.pr_url)
-          if (session.repo)     this.context.set('__repo',   session.repo)
-        }
-        if (jStatus === 'failed') throw new Error('jules-watch: Jules session failed')
-        return `jules-watch:completed:${sessionId}`
       }
       case 'github-fetch-diff': {
         const prNumberStr = this.context.get('__prNumber')

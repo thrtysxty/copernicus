@@ -41,7 +41,6 @@ import { unwrapIpc } from '../src/renderer/types/ipc'
  * Canvas: canvas:get-iframe-bounds, canvas:capture-screenshot, canvas:screenshot-preview, canvas:execute-js, canvas:send-input
  * Templates: templates:list, templates:save, templates:reset
  * Browser: browser:launch, browser:navigate, browser:screenshot, browser:click, browser:fill, browser:evaluate, browser:close, browser:snapshot, browser:console, browser:eval, browser:network
- * Jules: jules:dispatch-session, jules:list-sessions, jules:story-sessions, jules:retry-session, jules:list-sources, jules:approve-plan, jules:list-activities
  * Local Model: localmodel:start, localmodel:stop, localmodel:status, localmodel:is-cached
  * Touch Bar: touchbar:rebuild
  * Command Center: command:request-telemetry, command:telemetry-update

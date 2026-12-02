@@ -34,7 +34,7 @@ Each story row now includes remediation tags beyond just "add test":
 
 ---
 
-## Phase 1: IPC Handlers (39 untested files)
+## Phase 1: IPC Handlers (38 untested files)
 
 > **Why first:** IPC is the security boundary and data contract. 44 handler files exist, only 5 tested. Every untested handler is an unverified contract.
 >
@@ -60,7 +60,6 @@ Each story row now includes remediation tags beyond just "add test":
 | 1.14 | Test git-handlers | `electron/ipc/git-handlers.ts` | P0 | `[E]` — `catch { return '' }`, `catch { return 'unknown' }`, `catch { return [] }` silently swallow git failures (lines 79, 114, 137) |
 | 1.15 | Test hub-handlers | `electron/ipc/hub-handlers.ts` | P2 | `[E]` — two empty `catch {}` blocks for JSON.parse failures (lines 195, 245) |
 | 1.16 | Test intel-handlers | `electron/ipc/intel-handlers.ts` | P2 | |
-| 1.17 | Test jules-handlers | `electron/ipc/jules-handlers.ts` | P1 | `[L]` |
 | 1.18 | Test kb-handlers | `electron/ipc/kb-handlers.ts` | P2 | `[L]` |
 | 1.19 | Test local-model-handlers | `electron/ipc/local-model-handlers.ts` | P1 | `[L]` |
 | 1.20 | Test log-handlers | `electron/ipc/log-handlers.ts` | P1 | |
@@ -84,7 +83,7 @@ Each story row now includes remediation tags beyond just "add test":
 | 1.38 | Test workflow-handlers | `electron/ipc/workflow-handlers.ts` | P1 | `[L]` |
 | 1.39 | Test worktree-handlers | `electron/ipc/worktree-handlers.ts` | P1 | `[L]` |
 
-**Stories:** 39 | **Estimated effort:** 7–9 sprints (error handling fixes add ~15 min per `[E]` story)
+**Stories:** 38 | **Estimated effort:** 7–9 sprints (error handling fixes add ~15 min per `[E]` story)
 
 ---
 
@@ -194,17 +193,12 @@ Each story row now includes remediation tags beyond just "add test":
 
 ---
 
-## Phase 6: Electron Remaining (19 untested files)
+## Phase 6: Electron Remaining (14 untested files)
 
-> **Why sixth:** Jules integration, debug tools, genesis, memory, and remaining services.
+> **Why sixth:** Debug tools, genesis, memory, and remaining services.
 
 | # | Story | File | Priority | Tags |
 |---|-------|------|----------|------|
-| 6.01 | Test jules/dispatcher | `electron/jules/dispatcher.ts` | P1 | |
-| 6.02 | Test jules/jules-client | `electron/jules/jules-client.ts` | P1 | `[L]` |
-| 6.03 | Test jules/jules-manager | `electron/jules/jules-manager.ts` | P1 | |
-| 6.04 | Test jules/monitor | `electron/jules/monitor.ts` | P1 | |
-| 6.05 | Test jules/prompt-generator | `electron/jules/prompt-generator.ts` | P1 | `[L]` |
 | 6.06 | Test debug/DapClient | `electron/debug/DapClient.ts` | P1 | |
 | 6.07 | Test debug/DiagnosticsRunner | `electron/debug/DiagnosticsRunner.ts` | P1 | `[L]` |
 | 6.08 | Test debug/NodeCdpShim | `electron/debug/NodeCdpShim.ts` | P2 | |
@@ -220,7 +214,7 @@ Each story row now includes remediation tags beyond just "add test":
 | 6.18 | Test kb/kb-loader | `electron/kb/kb-loader.ts` | P2 | `[L]` |
 | 6.19 | Test skills/description-auditor | `electron/skills/description-auditor.ts` | P2 | `[L]` |
 
-**Stories:** 19 | **Estimated effort:** 3–4 sprints
+**Stories:** 14 | **Estimated effort:** 3–4 sprints
 
 ---
 
@@ -462,19 +456,19 @@ Each story row now includes remediation tags beyond just "add test":
 
 | Phase | Area | Stories | `[L]` | `[E]` | `[C]` | `[U]` | `[EB]` | Est. Sprints |
 |-------|------|---------|-------|-------|-------|-------|--------|--------------|
-| 1 | IPC Handlers | 39 | 24 | 5 | 0 | 0 | 0 | 7–9 |
+| 1 | IPC Handlers | 38 | 23 | 5 | 0 | 0 | 0 | 7–9 |
 | 2 | Electron Core Services | 16 | 9 | 0 | 0 | 0 | 0 | 3 |
 | 3 | Security | 7 | 3 | 0 | 0 | 0 | 0 | 1–2 |
 | 4 | Workflow & LLM | 14 | 8 | 0 | 0 | 0 | 0 | 3 |
 | 5 | LLM Providers & Extensions | 16 | 10 | 0 | 1 | 0 | 0 | 3 |
-| 6 | Electron Remaining | 19 | 7 | 0 | 0 | 0 | 0 | 3–4 |
+| 6 | Electron Remaining | 14 | 5 | 0 | 0 | 0 | 0 | 3–4 |
 | 7 | Electron Utilities | 10 | 7 | 0 | 0 | 0 | 0 | 2 |
 | 8 | Renderer Stores | 15 | 0 | 0 | 0 | 0 | 0 | 2–3 |
 | 9 | Renderer Hooks & Services | 8 | 0 | 1 | 0 | 0 | 0 | 1–2 |
 | 10 | Renderer Components — Core | 20 | 0 | 0 | 0 | 6 | 0 | 4–5 |
 | 11 | Renderer Components — Secondary | 97 | 0 | 0 | 0 | 10 | 2 | 9–11 |
 | 12 | Data, Types & Extension Host | 8 | 1 | 0 | 1 | 0 | 0 | 1 |
-| | **Total** | **269** | **69** | **6** | **2** | **16** | **2** | **39–48** |
+| | **Total** | **263** | **66** | **6** | **2** | **16** | **2** | **39–48** |
 
 **Remediation totals:**
 - **69 files** need logger import added (`[L]`)
@@ -484,8 +478,8 @@ Each story row now includes remediation tags beyond just "add test":
 - **2 ErrorBoundary files** need logger wiring (`[EB]`)
 
 **Already covered (existing tests):** 22 files (20 electron + 2 renderer)
-**New stories needed:** 269
-**Total source files:** ~291 untested + 22 tested = ~313
+**New stories needed:** 263
+**Total source files:** ~285 untested + 22 tested = ~307
 
 ---
 

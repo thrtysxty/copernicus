@@ -108,8 +108,6 @@ const SEND_CHANNELS = new Set([
   'browser:launch', 'browser:navigate', 'browser:screenshot',
   'browser:click', 'browser:fill', 'browser:evaluate', 'browser:close', 'browser:snapshot',
   'browser:console', 'browser:eval', 'browser:network',
-  // Jules (Story 161)
-  'jules:dispatch-session', 'jules:list-sessions', 'jules:story-sessions', 'jules:retry-session', 'jules:list-sources', 'jules:approve-plan', 'jules:list-activities',
   // Local Model (Story 361)
   'localmodel:start', 'localmodel:stop', 'localmodel:status', 'localmodel:is-cached',
   // Touch Bar
@@ -202,8 +200,6 @@ const LISTEN_CHANNELS = new Set([
   'app:workspace-changed',
   'canvas:show-url', 'canvas:render',
   'ledger:stats-update',
-  // Jules live session updates (pushed by jules/monitor.ts)
-  'jules:session-update',
   // LSP diagnostics (Story 176 + 189)
   'lsp:diagnostics-update',
   // Story 615 prep: LSP status changes

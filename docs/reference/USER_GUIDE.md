@@ -29,7 +29,7 @@ This is the companion quick-reference to the full `USER_WORKFLOW.md`. It provide
 ### 1. Morning Triage
 1. Open **Command Center** to check for stalled agents or finished tasks from overnight.
 2. Review the **Planner** Kanban board to see what moved.
-3. If Jules finished a PR, click it on the card, open the **Review** view, check the diff, and merge.
+3. If an agent finished a PR, click it on the card, open the **Review** view, check the diff, and merge.
 
 ### 2. Active Coding
 1. Open the **Editor**.
@@ -39,7 +39,7 @@ This is the companion quick-reference to the full `USER_WORKFLOW.md`. It provide
 ### 3. Dispatching
 1. Write a clear story with Acceptance Criteria.
 2. Move it to the **Sprint Planning** lane.
-3. Open the Story Drawer and assign it to an agent (e.g., Jules) with the `jules-pr-manager` workflow.
+3. Open the Story Drawer and assign it to an agent (e.g., Gemini) with an implementation workflow.
 4. Let it run in the background.
 
 ## Understanding Token Authority

@@ -108,7 +108,7 @@ export class AuthManager {
     if (deleted) {
       this.saveConfig();
       // Special cleanup for file-based providers
-      if (provider === 'google' || provider === 'jules') {
+      if (provider === 'google') {
         const geminiPath = path.join(os.homedir(), '.gemini', 'oauth_creds.json');
         if (fs.existsSync(geminiPath)) fs.unlinkSync(geminiPath);
       }
@@ -120,7 +120,7 @@ export class AuthManager {
     const deleted = this.authState.delete(provider);
     if (deleted) {
       this.saveConfig();
-      if (provider === 'google' || provider === 'jules') {
+      if (provider === 'google') {
         const geminiPath = path.join(os.homedir(), '.gemini', 'oauth_creds.json');
         if (fs.existsSync(geminiPath)) fs.unlinkSync(geminiPath);
       }
@@ -200,7 +200,6 @@ export class AuthManager {
       case 'ollama': return process.env.OLLAMA_API_KEY || process.env.OLLAMA_CLOUD_TOKEN;
       case 'ollama-cloud': return process.env.OLLAMA_CLOUD_TOKEN || process.env.OLLAMA_API_KEY;
       case 'stitch': return process.env.STITCH_API_KEY;
-      case 'jules': return process.env.JULES_API_KEY;
       case 'tavily': return process.env.TAVILY_API_KEY;
       case 'context7': return process.env.CONTEXT7_API_KEY;
       default: return undefined;
@@ -212,7 +211,7 @@ export class AuthManager {
     // API keys must come from encrypted safeStorage (storeApiKey), the process
     // environment, or an OS/CLI-managed credential file below. This removes the
     // plaintext-on-disk exposure path.
-    if (provider === 'google' || provider === 'jules') {
+    if (provider === 'google') {
       const geminiPath = path.join(os.homedir(), '.gemini', 'oauth_creds.json');
       if (fs.existsSync(geminiPath)) {
         try {
@@ -249,7 +248,7 @@ export class AuthManager {
   }
 
   public async getAuthStatus() {
-    const defaultProviders = ['openai', 'anthropic', 'google', 'jules', 'stitch', 'openrouter', 'deepinfra', 'tavily', 'context7', 'github', 'ollama', 'ollama-cloud'];
+    const defaultProviders = ['openai', 'anthropic', 'google', 'stitch', 'openrouter', 'deepinfra', 'tavily', 'context7', 'github', 'ollama', 'ollama-cloud'];
     const allProviders = new Set([...defaultProviders, ...this.authState.keys()]);
 
     const statuses = await Promise.all(Array.from(allProviders).map(async p => {

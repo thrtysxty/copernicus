@@ -11,7 +11,6 @@ Required and optional API keys. Copy from `secrets.example`:
 | `OPENROUTER_API_KEY` | Optional | 200+ models via one key |
 | `DEEPINFRA_API_KEY` | Optional | Open-weight inference |
 | `GOOGLE_API_KEY` | Optional | Gemini models |
-| `JULES_API_KEY` | Optional | Async PR agent dispatch |
 | `GITHUB_TOKEN` | Optional | PR/issue management |
 | `TAVILY_API_KEY` | Optional | Web search for research |
 

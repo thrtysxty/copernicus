@@ -29,7 +29,6 @@
 | `lsp:*` | `lsp-handlers.ts` | LSP lifecycle management | MEDIUM |
 | `workflow:*` | `workflow-handlers.ts` | Workflow engine coordination | HIGH |
 | `extension:*` | `extension-handlers.ts` | Extension lifecycle, registry | MEDIUM |
-| `jules:*` | `jules-handlers.ts` | Jules session dispatch, PR monitoring | HIGH |
 | `security:*` | `security-handlers.ts` | Git push approval, trust lists | MEDIUM |
 | `db:*` (3 handlers) | `app-handlers.ts` | State ledger operations | MEDIUM |
 
@@ -54,7 +53,6 @@ copernicus/electron/ipc/chat-handlers.test.ts          # LLM streaming, model sw
 copernicus/electron/ipc/story-handlers.test.ts        # Story operations
 copernicus/electron/ipc/file-handlers.test.ts          # File operations
 copernicus/electron/ipc/workflow-handlers.test.ts      # Workflow engine
-copernicus/electron/ipc/jules-handlers.test.ts         # Jules integration
 copernicus/electron/ipc/security-handlers.test.ts      # Security handlers
 
 # Shared utilities
@@ -152,7 +150,6 @@ copernicus/src/renderer/hooks/useAppIpcListeners.test.ts
 | **P0** | `copernicus/electron/ipc/chat-handlers.test.ts` | LLM streaming, model switching, knowledge injection | 6 |
 | **P1** | `copernicus/electron/ipc/story-handlers.test.ts` | Story operations, list, status | 4 |
 | **P1** | `copernicus/electron/ipc/workflow-handlers.test.ts` | Workflow engine, snapshots | 6 |
-| **P1** | `copernicus/electron/ipc/jules-handlers.test.ts` | Jules dispatch, PR monitoring | 6 |
 | **P1** | `copernicus/src/renderer/hooks/useIpcError.test.ts` | Error handling contract, toasting | 2 |
 | **P1** | `copernicus/src/renderer/hooks/useIpcCache.test.ts` | Cache deduplication, TTL | 3 |
 | **P1** | `copernicus/src/renderer/components/chat/ChatPanel.test.tsx` | Chat UI, model switching | 6 |

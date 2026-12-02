@@ -12,14 +12,11 @@ import { CodebaseIndexer } from '../codebase-indexer'
 import { HybridRetriever } from '../llm/hybrid-retrieval'
 import { LLMService } from '../llm/service'
 import { BrowserSession } from '../browser-session'
-import { JulesMonitor } from '../jules/monitor'
-import { JulesManager } from '../jules/jules-manager'
 import { LspManager } from '../lsp/lsp-manager'
 import { BackendManager } from '../backend-manager'
 import { SocketManager } from '../socket-manager'
 import { GenesisRunner } from '../genesis/genesis-runner'
 import { SnapshotManager } from '../workflow/snapshot-manager'
-import { JulesClient } from '../jules/jules-client'
 import { WorktreeManager } from '../worktree/WorktreeManager'
 import { applyAndVerifyPatch, reversePatch } from '../utils/patch-manager'
 import { runRAGBenchmark } from '../utils/rag-benchmark'
@@ -54,16 +51,12 @@ export interface IpcHandlerDeps {
   llmService: LLMService;
   lspManager: LspManager;
   backendManager: BackendManager;
-  julesClient: JulesClient;
-  julesMonitor: JulesMonitor;
-  julesManager: JulesManager;
   genesisRunner: GenesisRunner;
   scaffoldRunner?: GenesisRunner;
   applyAndVerifyPatch: typeof applyAndVerifyPatch;
   reversePatch: typeof reversePatch;
   runRAGBenchmark: typeof runRAGBenchmark;
   LOG_DIR: string;
-  dispatchJulesSession: typeof import('../jules/dispatcher').dispatchJulesSession;
   createTouchBar: typeof createTouchBar;
   DEFAULT_TOUCH_BAR_CONFIG: typeof DEFAULT_TOUCH_BAR_CONFIG;
   touchBarCleanup: { remove: () => void } | null;

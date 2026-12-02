@@ -50,22 +50,6 @@
       "problemMatcher": []
     },
     {
-      "label": "Jules: Run Session",
-      "type": "shell",
-      "command": "/tmp/jules_launch.sh",
-      "presentation": {
-        "reveal": "always",
-        "panel": "new",
-        "name": "Jules Session",
-        "focus": true,
-        "showReuseMessage": false,
-        "clear": true,
-        "close": true
-      },
-      "isBackground": false,
-      "problemMatcher": []
-    },
-    {
       "label": "Gemini: Tail Last Log",
       "type": "shell",
       "command": "tail -f $(ls -t ~/.copernicus/gemini-sessions/*.log 2>/dev/null | head -1)",

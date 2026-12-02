@@ -10,7 +10,6 @@ export const CANONICAL_PROVIDERS = [
   'deepinfra',
   'ollama',
   'ollama-cloud',
-  'jules',
   'stitch',
   'tavily',
   'context7'
@@ -25,7 +24,6 @@ export const PROVIDER_ICONS: Record<string, React.FC<any>> = {
   'ollama-cloud': HardDrive,
   openrouter:  ArrowLeftRight,
   deepinfra:   Cpu,
-  jules:       Globe, // Assuming Globe for Google Jules based on existing UI
   stitch:      Plug,
   tavily:      Plug,
   context7:    Plug,
@@ -50,7 +48,6 @@ export const PROVIDER_METADATA: Record<string, ProviderMetadata> = {
   deepinfra: { id: 'deepinfra', displayName: 'DeepInfra', description: 'DeepInfra' },
   ollama: { id: 'ollama', displayName: 'Local Inference (Ollama)', description: 'Local Inference (Ollama)' },
   'ollama-cloud': { id: 'ollama-cloud', displayName: 'High-Intelligence Tier (Ollama Cloud)', description: 'High-Intelligence Tier (Ollama Cloud)' },
-  jules: { id: 'jules', displayName: 'Google Jules', description: 'Google Jules' },
   stitch: { id: 'stitch', displayName: 'Google Stitch', description: 'Google Stitch' },
   tavily: { id: 'tavily', displayName: 'Tavily', description: 'Tavily' },
   context7: { id: 'context7', displayName: 'Context7', description: 'Context7' },

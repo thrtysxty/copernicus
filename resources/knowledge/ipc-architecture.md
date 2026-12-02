@@ -35,5 +35,5 @@ Every renderer call uses `useIpcError()` + `unwrapIpc()` to unwrap the result or
 | `story-handlers.ts` | Kanban CRUD, status updates |
 | `workflow-handlers.ts` | Workflow engine, snapshots |
 | `browser-handlers.ts` | Playwright automation |
-| `daemon-handlers.ts` | Agent dispatch, Jules |
+| `daemon-handlers.ts` | Agent dispatch |
 | `notebooklm-handlers.ts` | NotebookLM integration |

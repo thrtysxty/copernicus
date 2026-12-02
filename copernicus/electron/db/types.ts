@@ -117,22 +117,6 @@ export interface ModelCallStats {
   by_model: Array<{ model_id: string; provider: string; calls: number; tokens_in: number; tokens_out: number; cost_usd: number }>
 }
 
-export interface JulesSession {
-  id: string
-  story_id: string
-  repo: string
-  branch: string
-  prompt_hash?: string
-  status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled'
-  pr_url?: string
-  pr_number?: number
-  activities_json?: string
-  last_search_context?: string
-  started_at?: string
-  completed_at?: string
-  error_message?: string
-}
-
 export interface WorkflowWave {
   id: string;
   workflowId: string;

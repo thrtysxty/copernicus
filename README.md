@@ -9,7 +9,7 @@ Not a chat wrapper. Not a code-completion plugin. A full IDE with Monaco editor,
 
 You write stories. Agents implement them. Copernicus tracks cost, quality, and velocity.
 
-**Built with AI:** [Claude](https://anthropic.com) (Anthropic) — architecture, agent orchestration, code review. [Gemini](https://deepmind.google/technologies/gemini/) (Google) — planning, architecture, agent orchestration. [Jules](https://jules.google) (Google) — implementation across 30+ merged PRs. [Devstral Small](https://mistral.ai) (Mistral) — code review.
+**Built with AI:** [Claude](https://anthropic.com) (Anthropic) — architecture, agent orchestration, code review. [Gemini](https://deepmind.google/technologies/gemini/) (Google) — planning, architecture, agent orchestration. [Devstral Small](https://mistral.ai) (Mistral) — code review.
 
 ---
 
@@ -57,7 +57,6 @@ Every LLM call is logged with model, provider, tokens, cost, and latency. The Ca
 |----------|--------|----------|
 | **Anthropic** | Claude Opus · Sonnet · Haiku | Architecture, review, complex reasoning |
 | **Google Gemini** | All models your key can access | Long context, multimodal, multi-file refactors |
-| **Jules** | Google async coding agent | Story implementation via isolated PR |
 | **OpenAI** | All models your key can access | General purpose, vision, function calling |
 | **OpenRouter** | 200+ models via one key | Model variety, cost arbitrage |
 | **DeepInfra** | Llama 3.3 70B · Qwen2.5 · Mistral | Cost-efficient open-weight inference |
@@ -167,7 +166,7 @@ Customize in Settings → Hardware. Install MLX: `pip install mlx-lm`.
 
 **IPC envelope** — Every `ipcMain.handle` uses `handleIpc()` returning `{ ok, data }` or `{ ok: false, error }`. Every renderer call uses `useIpcError()` + `unwrapIpc()`. Enforced by TypeScript types.
 
-**Agent dispatch** — Claude runs in-process (streaming). CCR handles Python, shell, and multi-file implementation from isolated git worktrees. Jules dispatches async to GitHub; the daemon polls for completion, runs review against story ACs, and auto-merges only on explicit APPROVE.
+**Agent dispatch** — Claude runs in-process (streaming). CCR handles Python, shell, and multi-file implementation from isolated git worktrees. The daemon polls for completion, runs review against story ACs, and auto-merges only on explicit APPROVE.
 
 **Semantic search** — LSP provides symbol boundaries → chunks stored in `sqlite-vec` with 768-dim embeddings → queries combine cosine similarity with symbol name boost. No external dependencies beyond an embedding provider.
 

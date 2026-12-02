@@ -32,7 +32,7 @@ export const COP_KNOWLEDGE_BASE: KnowledgeEntry[] = [
   },
   {
     trigger: ['workflow', 'pipeline', 'agent assignment'],
-    response: 'Workflows define how tasks move from planning to completion. You can assign stories to Jules (agent) or yourself. Check the Activity bar for automated pipeline status.'
+    response: 'Workflows define how tasks move from planning to completion. You can assign stories to an agent or yourself. Check the Activity bar for automated pipeline status.'
   },
   {
     trigger: ['keyboard shortcuts', 'shortcuts', 'keybindings', 'hotkeys'],

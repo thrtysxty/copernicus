@@ -366,10 +366,6 @@ webview is present; use `'flip'` everywhere else for the full card-flip effect.
 - `FlippablePanel` with no `mode` prop when a webview is present (default is `'flip'`)
 - FlippablePanel used without a real secondary face (no placeholder divs)
 
-**Jules Panel — NOT a FlippablePanel:**
-- The `terminal-jules` tab renders a `<webview>` directly — no dual-face wrapper.
-- See §10.2 for full Jules tab spec.
-
 ### 3.3 Panel Headers
 
 Every panel with a title MUST have a consistent header:
@@ -474,7 +470,6 @@ Columns do not have manual collapse controls — spotlight is card-driven (see �
 │                        │
 │ [Epic]   [Model badge] │  metadata row
 │ [⚡ workflow-name]      │  assigned workflow (if any)
-│ [→Jules] (if APPROVED) │  Jules dispatch button
 └────────────────────────┘
 ```
 
@@ -498,56 +493,16 @@ converse with an agent about the story in context — ACs, arch questions, scope
 without leaving the Kanban board. Planned as a future story; no implementation
 required until explicitly scheduled.
 
-### 4.4 Jules Session Badge
-
-Appears on a story card when a Jules session has been dispatched for that story.
-Replaces the `→ Jules` dispatch button once a session exists.
-
-```
-┌─────────────────────────────┐
-│ ● RUNNING   branch-name     │  status dot + label + branch
-│ [⎋ PR #42 → main]           │  PR link (when available)
-└─────────────────────────────┘
-```
-
-**Status dot colors:**
-
-| Status | Dot | Label |
-|---|---|---|
-| `pending` | `bg-zinc-400 animate-pulse` | QUEUED |
-| `running` | `bg-yellow-400 animate-pulse` | RUNNING |
-| `completed` | `bg-green-400` | DONE |
-| `failed` | `bg-red-400` | FAILED |
-
-**PR link:**
-- Shown only when `pr_url` is present on the session record
-- Format: `PR #<pr_number> → <base_branch>`
-- Click: `invoke('app:open-external', pr_url)` — opens in system browser
-- Never opened inside the app or a webview
-
-**Dispatch button → badge transition:**
-- Card renders `→ Jules` button when story status is `APPROVED FOR IMPLEMENTATION`
-  and no Jules session exists for that `story_id`
-- Once dispatched, the button is replaced by the badge — no both-visible state
-
-**Data source:** `jules_sessions` table via `jules:get-session` IPC, polled
-every 30s while status is `pending` or `running`. Poll stops on
-`completed` or `failed`.
-
-**Badge also appears in Story Drawer (§4.5)** with the same visual spec but
-full-width, showing the full branch name and a copyable PR URL.
-
-### 4.5 Story Drawer
+### 4.4 Story Drawer
 
 Slides in from the right as an overlay (not a separate column). Opens when a
-card is clicked. Shows full story detail, status controls, assigned-to, Jules
-session badge.
+card is clicked. Shows full story detail, status controls, and assigned-to.
 
 **Must NOT close** when user clicks inside the drawer. Closes only on:
 - Explicit close button (X)
 - Clicking the backdrop
 
-### 4.6 Card Workflow Assignment
+### 4.5 Card Workflow Assignment
 
 Any story card can have a **workflow assigned to it**. The assigned workflow is
 executed by the card's assigned agent when triggered. This connects the Kanban
@@ -567,23 +522,10 @@ board directly to the Workflow Canvas engine (§5).
 - Trigger button in Story Drawer: `▶ Run Workflow`
 - Calls `workflow:run` IPC with `{ workflowId, context: { __storyId, __storyTitle } }`
 - The assigned agent on the story becomes the default agent node context
-- Workflow status updates appear in the card's Jules session badge area
-
-**Jules PR Management workflow:**
-The primary built-in use case. When Jules is active in the IDE for a story,
-assign the `jules-pr-manager` workflow template to the card. This workflow:
-- Polls the Jules session for PR creation (`jules:get-session`)
-- On PR ready: runs review agent node (reads diff, posts review comments)
-- On review pass: triggers merge or flags for human approval based on
-  confidence threshold
-- On failure: posts diagnostic to the story's chat context (`panelId: 'story:<id>'`)
-
-This workflow runs headlessly via the WorkflowEngine — the user does not need
-to be on the Workflow Canvas view. Status is visible directly on the card.
+- Workflow status updates appear on the story card
 
 **Forbidden:**
 - Workflow execution that bypasses `workflow:run` IPC and `handleIpc()` wrapper
-- Hardcoding the Jules PR workflow — it must be a selectable template like any other
 - Running a workflow without a `__storyId` in the context bag
 
 ---
@@ -666,7 +608,7 @@ autonomous activity.
 
 - **Agent Swarms** — All agents currently dispatched: persona, model, provider,
   status, last output line. Clicking an agent card opens its chat context.
-- **Active Tasks** — Stories with running workflows or Jules sessions: story ID,
+- **Active Tasks** — Stories with running workflows: story ID,
   assigned workflow, current node, elapsed time.
 - **MCP Usage** — Each registered MCP server: call count, avg latency, last
   called timestamp. Dim when idle, phosphor-tinted when active.
@@ -905,21 +847,9 @@ session with an ID and label. Tab types:
 |---|---|---|
 | `terminal-local` | Local | Standard PTY |
 | `terminal-claude` | Claude | Agent PTY |
-| `terminal-jules` | Jules | JulesPanel (webview) |
 | `terminal-{uuid}` | (label from spawn) | Ephemeral PTY |
 
-### 10.2 Jules Panel
-
-The `terminal-jules` tab renders a `<webview>` pointing to `https://jules.google.com`
-**directly** — no FlippablePanel, no dual-face wrapper, no slide animation.
-
-- `partition="persist:jules"` for persistent Google session auth
-- The webview IS the full interaction surface — no CLI PTY shell
-- No flip button, no rotate button — the webview fills the tab area entirely
-- Agents use `canvas:execute-js` / `browser:evaluate` IPC for DOM automation
-- PR links open via `app:open-external` (not inside the webview)
-
-### 10.3 GitGuard
+### 10.2 GitGuard
 
 The terminal write path checks for `git push`, `git remote add`, `git config *user*`.
 If detected, it prompts for confirmation. The UI shows a confirmation chip in

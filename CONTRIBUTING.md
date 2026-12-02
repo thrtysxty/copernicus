@@ -37,13 +37,13 @@ Copernicus uses a unique AI-driven sprint system. For a developer who has never 
 
 - **Stories are the unit of work.** Every change is driven by a Markdown file in `docs/stories/`.
 - **ACs define done.** Acceptance criteria in the story are the absolute law.
-- **Agents implement.** AI agents (like Jules) read the story and write the code.
+- **Agents implement.** AI agents read the story and write the code.
 - **Humans review.** A human is always the final gate before merging.
 
 **The Full Dispatch Sequence:**
 1. A Story PR is created and merged into `main` (the story is now APPROVED).
-2. The agent daemon dispatches Jules to implement the story.
-3. Jules opens an implementation PR.
+2. The agent daemon dispatches the story to an implementation agent.
+3. The implementation agent opens a PR.
 4. A human (and/or Claude) reviews the PR against the Acceptance Criteria.
 5. Merge.
 

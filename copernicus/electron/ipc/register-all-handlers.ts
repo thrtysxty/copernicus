@@ -45,7 +45,6 @@ import { registerMemoryHandlers } from './memory-handlers'
 import { jsonlExporter } from '../memory/jsonl-exporter'
 import { registerRetroHandlers } from './retro-handlers'
 import { registerIntelHandlers } from './intel-handlers'
-import { registerJulesHandlers } from './jules-handlers'
 import * as notebooklmHandlers from './notebooklm-handlers'
 import { registerDaemonHandlers } from './daemon-handlers'
 import { registerWizardPtyHandlers } from './wizard-pty-handlers'
@@ -128,7 +127,6 @@ export async function registerAllIpcHandlers(
   registerMemoryHandlers()
   registerRetroHandlers(deps)
   registerIntelHandlers()
-  registerJulesHandlers(deps)
   notebooklmHandlers.register(deps)
   registerDaemonHandlers()
   registerWizardPtyHandlers()

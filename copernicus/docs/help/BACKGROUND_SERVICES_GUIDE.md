@@ -6,7 +6,6 @@ Copernicus utilizes several background services to enhance its functionality and
 
 Background services are processes that run continuously in the background of your operating system, independent of the main Copernicus application window. They perform tasks such as:
 
--   **Jules Daemon**: Manages complex, long-running agent tasks and ensures their persistence even if the main application is closed.
 -   **Flask Backend**: A local web server handling specific API calls and data processing.
 -   **MCP Hub**: Manages the Codebase Memory Platform, enabling efficient code intelligence and graph-based analysis.
 
@@ -35,11 +34,11 @@ To check the status of the background services:
     ```
 -   **Linux**:
     ```bash
-    systemctl --user status jules-daemon
+    systemctl --user status 'copernicus*'
     ```
 -   **Windows**:
     ```powershell
-    Get-ScheduledTask CopernicusJulesDaemon
+    Get-ScheduledTask -TaskName "Copernicus*"
     ```
 
 ## Settings Panel (AC1)

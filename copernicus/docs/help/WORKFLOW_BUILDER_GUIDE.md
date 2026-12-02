@@ -65,7 +65,6 @@ Your workflow should look something like this:
 
 Copernicus comes with several pre-built workflow templates to help you get started:
 
--   **Jules PR Manager**: Automates the process of creating, updating, and managing GitHub Pull Requests based on your local changes and story context.
 -   **Story Implementation Pipeline**: A comprehensive workflow to guide you through the implementation of a user story, including coding, testing, and documentation steps.
 -   **Code Review Gate**: Facilitates code reviews by automatically creating review requests, checking for style violations, and tracking feedback.
 -   **Hotfix Pipeline**: A streamlined workflow for quickly deploying urgent bug fixes to production.

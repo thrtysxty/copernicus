@@ -36,7 +36,6 @@ interface AgentState {
 const INITIAL_AGENTS: Agent[] = [
   { id: 'claude', name: 'Claude', color: '#D97757' },
   { id: 'gemini', name: 'Gemini', color: '#4D96FF' },
-  { id: 'jules', name: 'Jules', color: '#4ADE80' },
 ]
 
 export const useAgentStore = create<AgentState>((set, get) => ({
@@ -45,7 +44,6 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   logs: {
     claude: [],
     gemini: [],
-    jules: [],
   },
   agentClipboard: null,
 

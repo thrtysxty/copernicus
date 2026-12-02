@@ -12,7 +12,7 @@ REPORT_TEMPLATE = """# IMPLEMENTATION REPORT: {id} - {title}
 
 **STATUS:** {status}
 **DATE:** {date}
-**IMPLEMENTER:** Jules / Senior Autonomous Engineer
+**IMPLEMENTER:** Senior Autonomous Engineer
 **EPIC:** {epic}
 
 ---

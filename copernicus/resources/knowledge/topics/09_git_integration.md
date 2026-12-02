@@ -22,7 +22,6 @@ COPERNICUS integrates with Git and GitHub for branch management and pull request
 
 **Workflow builder + Git:**
 - Workflow tool nodes can run git operations (commit, push, branch)
-- The `jules-pr-manager` workflow template automates PR creation from story cards
 
 **Common issues:**
 - If the branch selector is empty, confirm the project folder is a Git repository (`git status` in the terminal)

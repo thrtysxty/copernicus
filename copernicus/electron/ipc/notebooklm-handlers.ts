@@ -20,7 +20,7 @@ export function register(_deps: IpcHandlerDeps) {
 
   ipcMain.handle('notebooklm:notebook-contents', async (_e, notebookId: string) =>
     handleIpc(async () => {
-      const authHeader = _deps.authManager.getApiKey('jules');
+      const authHeader = _deps.authManager.getApiKey('google');
       const response = await fetch(`${config.backend.url}/api/notebooklm/notebooks/${notebookId}/contents`, {
         method: 'GET',
         headers: {

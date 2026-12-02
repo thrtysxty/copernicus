@@ -2,7 +2,7 @@
 **Version:** 1.1 | **Date:** 2026-03-07 | **Authority:** Architect
 
 This document is the authoritative specification for every technical pattern
-used in COPERNICUS IDE. All agents (Claude, Gemini, Jules) implementing any
+used in COPERNICUS IDE. All agents (Claude, Gemini) implementing any
 story must read and comply with this document. Non-compliance is a blocking
 defect at code review.
 
@@ -297,10 +297,10 @@ As of March 2026, all agentic tool execution (file operations, RAG search, MCP c
 ### 5.2 Context Handoff (Story 229)
 To maintain continuity during model switches (e.g., Claude → Gemini), COPERNICUS uses a **Context Handoff** mechanism.
 
-1.  **Storage:** The `last_search_context` is stored in the `jules_sessions` table in `copernicus.db`.
-2.  **Retrieval:** The `POST /api/agents/context/handoff` endpoint pulls the top 5 most relevant RAG chunks from the previous agent's session.
-3.  **Injection:** The `ollama_tool_shim.py` and `agent_gateway.py` automatically inject this context as a `[HANDOFF CONTEXT]` block into the new agent's initial prompt.
-4.  **Purpose:** This allows the new agent to inherit the "Search Path" and key findings of its predecessor without re-indexing or re-searching the codebase.
+1.  **Storage:** Handoff context is not persisted across application sessions.
+2.  **Retrieval:** The `POST /api/agents/context/handoff` endpoint reports when no handoff context is available.
+3.  **Injection:** The `ollama_tool_shim.py` and `agent_gateway.py` can inject available context as a `[HANDOFF CONTEXT]` block into the new agent's initial prompt.
+4.  **Purpose:** When context is available, this allows the new agent to inherit the "Search Path" and key findings of its predecessor without re-indexing or re-searching the codebase.
 
 ---
 
@@ -400,7 +400,7 @@ Never drop and recreate a table for a migration. Users have data.
 
 ### 7.3 Naming conventions
 
-- Tables: `snake_case` plural (e.g., `model_calls`, `jules_sessions`)
+- Tables: `snake_case` plural (e.g., `model_calls`, `stories`)
 - Columns: `snake_case` (e.g., `created_at`, `story_id`)
 - Primary keys: `id INTEGER PRIMARY KEY AUTOINCREMENT` unless UUID is required
 
@@ -415,7 +415,6 @@ Never drop and recreate a table for a migration. Users have data.
 | **Claude (Architect)** | Plans, governs, writes stories | Produces story `.md` files with exact ACs. Does NOT implement. |
 | **Claude (Implementer)** | Implements stories assigned to Claude | Reads story + this bible + UX bible before writing code |
 | **Gemini** | Implements stories assigned to Gemini | Same reading requirement. Follows AC spec exactly. |
-| **Jules** | Async PR-based implementation | Reads `AGENTS.md` automatically. Follows the prompt extracted from story ACs. |
 
 ### 8.2 Story Specification Standards
 
@@ -439,22 +438,9 @@ looks like — is incomplete and must be rewritten before dispatch.
 - Gemini receives: story only. Gemini reads the referenced files independently (80% rule).
 - Gemini must NOT: refactor code not mentioned in the story, rename variables for style, add features not in ACs, change file structure
 
-**Claude → Jules handoff:**
-- Jules receives a deterministic prompt derived from story ACs (via `jules:dispatch-session`)
-- Jules reads `AGENTS.md` from repo root automatically
-- Jules creates a PR — the PR must pass `npx tsc --noEmit` before it is reviewed
-- Jules must NOT be given ambiguous prompts ("improve X") — only concrete, testable ACs
-
-**Gemini/Jules → Claude handoff (code review):**
+**Gemini → Claude handoff (code review):**
 - Code review checks: ACs met, no forbidden patterns, tsc clean, LSP workspace-check passes
 - Code review does NOT fix bugs — it rejects the PR and sends it back
-
-### 8.4 Dispatch Deduplication
-
-Before dispatching a story to Jules:
-1. Check `jules_sessions` table for existing session with same `story_id` and status `pending` or `running`
-2. If found: return existing session, do not create a new one
-3. `prompt_hash` (SHA-1 of AC body) prevents re-dispatch of identical prompts
 
 ### 8.5 Pre-Implementation Checklist (agent self-check)
 
@@ -784,8 +770,6 @@ behavior should be. No vague rejections.
 | `github:list-repos` | main.ts | Lists GitHub repos |
 | `github:create-repo` | main.ts | Creates GitHub repo |
 | `github:user` | main.ts | GitHub user info |
-| `jules:dispatch-session` | main.ts | Dispatches story to Jules |
-| `jules:session-status` | main.ts | Jules session status |
 
 ### 2.6 MCP Server Registry
 COPERNICUS configures standard MCP servers dynamically via settings, but also includes native integration for specific providers like Google Stitch:
@@ -827,7 +811,6 @@ COPERNICUS configures standard MCP servers dynamically via settings, but also in
 | `chat:error` | Stream error |
 | `workflow:status-update` | Workflow node state changed |
 | `stories:updated` | Story list changed |
-| `jules:session-update` | Jules session status changed |
 | `telemetry:update-touchbar` | Touch Bar telemetry push |
 | `layout:set-view` | Touch Bar → set active view |
 | `layout:toggle-flip` | Touch Bar → flip panel |
@@ -1156,7 +1139,6 @@ Required indexes (maintained in `schema.ts`):
 - `idx_events_agent` on `events(agent_id)`
 - `idx_stories_status` on `stories(status)`
 - `idx_model_calls_session` on `model_calls(session_id)`
-- `idx_jules_sessions_story` on `jules_sessions(story_id)`
 
 ---
 
@@ -1218,7 +1200,7 @@ Canonical dispatch prompt templates live in `docs/prompts/`:
 | `schema-migration.md` | SQLite schema change stories |
 | `ipc-handler.md` | New IPC channel stories |
 
-All Gemini/Jules dispatch prompts should be derived from these templates, parameterised with `{{story_id}}`, `{{files}}`, `{{ac}}`.
+All Gemini dispatch prompts should be derived from these templates, parameterised with `{{story_id}}`, `{{files}}`, `{{ac}}`.
 
 ---
 

@@ -4,8 +4,7 @@
 # that would directly benefit from `assert_safe_path()`. Path constructions (e.g., for database, temporary files,
 # or internal gateway scripts) are either internal to the application, derived from environment variables,
 # or user home directory in a controlled manner. User prompts are treated as content, not file paths.
-# The `get_db_path()` function resolves paths based on environment variables or project structure,
-# and `research` endpoint's `history_path` is a securely created temporary file.
+# The `research` endpoint's `history_path` is a securely created temporary file.
 from backend.utils.errors import AppError
 from flask import Blueprint, jsonify, request
 from backend.limiter import limiter
@@ -17,9 +16,7 @@ import os
 import re
 import time
 import uuid
-import sqlite3
 import threading
-from contextlib import closing
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Any
 from pathlib import Path
@@ -51,20 +48,6 @@ agents_bp = Blueprint("agents", __name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 GATEWAY_PATH = PROJECT_ROOT / "scripts" / "agent_gateway.py"
-
-def get_db_path():
-    """Returns the path to the Copernicus SQLite database."""
-    # Priority: ENV > Default home location > Local repo location
-    env_path = os.environ.get('COPERNICUS_DB_PATH')
-    if env_path:
-        return env_path
-    
-    home_path = os.path.expanduser('~/.copernicus/copernicus.db')
-    if os.path.exists(home_path):
-        return home_path
-    
-    local_path = PROJECT_ROOT / "copernicus" / "copernicus.db"
-    return str(local_path.resolve())
 
 # Map chat tool personas to agent gateway roles
 PERSONA_ROLE_MAP = {
@@ -542,49 +525,9 @@ def reset_context(request_data: ResetContextRequest):
 @require_auth
 @validate(ContextHandoffRequest)
 def context_handoff(request_data: ContextHandoffRequest):
-    """
-    AC-2: Cross-Model "Context Handoff"
-    Pulls the Top 5 most relevant RAG chunks from the previous agent's session.
-    """
-    session_id = request_data.session_id
-    story_id = request_data.story_id
-
-    db_path = get_db_path()
-    try:
-        if not os.path.exists(db_path):
-             return jsonify({"ok": True, "data": {"context": None}, TYPE_MESSAGE: f"DB not found at {db_path}"}), 200
-
-        with closing(sqlite3.connect(db_path)) as conn:
-            conn.execute('PRAGMA foreign_keys = ON')
-            conn.execute('PRAGMA journal_mode = WAL')
-            conn.execute('PRAGMA synchronous = NORMAL')
-            cursor = conn.cursor()
-            
-            # Pull from jules_sessions if story_id provided, or by session_id
-            if story_id:
-                cursor.execute("SELECT last_search_context FROM jules_sessions WHERE story_id = ? AND last_search_context IS NOT NULL ORDER BY started_at DESC LIMIT 1", (story_id,))
-            else:
-                cursor.execute("SELECT last_search_context FROM jules_sessions WHERE id = ? LIMIT 1", (session_id,))
-                
-            row = cursor.fetchone()
-
-        if row and row[0]:
-            context = row[0]
-            # Pre-inject into current session's context manager
-            if session_id:
-                handoff_item = ContextItem(
-                    id=f"handoff_{int(time.time())}",
-                    role=ROLE_SYSTEM,
-                    content=f"[HANDOFF CONTEXT]\nPrior relevant chunks:\n{context}",
-                    token_count=len(context.split()),
-                    type=TYPE_MESSAGE,
-                    pinned=True
-                )
-                context_manager.add_item(session_id, handoff_item)
-            
-            return jsonify({"ok": True, "data": {"context": context}}), 200
-        else:
-            return jsonify({"ok": True, "data": {"context": None}, TYPE_MESSAGE: "No handoff context found"}), 200
-
-    except Exception as e:
-        raise AppError(str(e))
+    """Return an empty handoff when no prior in-memory context is available."""
+    return jsonify({
+        "ok": True,
+        "data": {"context": None},
+        TYPE_MESSAGE: "No handoff context found",
+    }), 200

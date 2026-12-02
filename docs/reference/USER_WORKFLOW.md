@@ -102,7 +102,7 @@ Open the designer via the Activity Bar (Layout icon) or `⌘3`. This view houses
 
 ### Orchestrator (`orchestrator`)
 *The workflow engine.*
-Open the orchestrator via the Activity Bar (Workflow icon) or `⌘4`. It provides a node-based canvas where you can drag and drop tiles from the Tile Library. You define automated sequences for agents, such as the `jules-pr-manager` loop. Use this to orchestrate complex multi-step processes.
+Open the orchestrator via the Activity Bar (Workflow icon) or `⌘4`. It provides a node-based canvas where you can drag and drop tiles from the Tile Library. You define automated sequences for agents. Use this to orchestrate complex multi-step processes.
 
 ### Reporter (`reporter`)
 *The project accountant.*
@@ -165,20 +165,20 @@ Open the database view via the Activity Bar (Database icon). This panel lets you
 ### Planning a Sprint
 You start in the **Planner**. You create a new story card: "Add user login with Google OAuth." You describe it in the chat, and Copernicus drafts the Acceptance Criteria. Once approved, the card drops into the *Planning* lane.
 
-### Dispatching to Jules
-When a story is ready, you move it to *Sprint Planning*. You open the Story Drawer, set the assignee to Jules, and select the `jules-pr-manager` workflow. You click **→ Jules**. A badge appears (`● QUEUED`), and the workflow begins in the background. The card moves to *Development*.
+### Dispatching to an Agent
+When a story is ready, you move it to *Sprint Planning*. Open the Story Drawer, choose an assignee such as Gemini, and select an implementation workflow. Start the workflow to run it in the background and move the card to *Development*.
 
 ### Active Coding Session
-While Jules works, you open the **Editor** to tackle another story. You write some code. The LSP provides instant feedback. You ask the Chat agent for help with a complex function. The agent suggests a block of code. Instead of copying and pasting, you turn on **Ghost Mode**. The code appears inline as "shadow code." You review it in context, hit "Accept All," and hit `⌘S` to save.
+While the agent works, you open the **Editor** to tackle another story. You write some code. The LSP provides instant feedback. You ask the Chat agent for help with a complex function. The agent suggests a block of code. Instead of copying and pasting, you turn on **Ghost Mode**. The code appears inline as "shadow code." You review it in context, hit "Accept All," and hit `⌘S` to save.
 
 ### Designing a UI Component
 You need a new button. You open the **Designer**. You describe the button to Claude in the chat, and the Canvas renders it. You click "Import from Stitch" to pull in design tokens, and then "Verify with Stitch" to ensure the rendered button matches the corporate design system.
 
 ### Monitoring Agents
-You press the **CMD** button on your Touch Bar (or Activity Bar) to open the **Command Center**. You see Jules is running smoothly on Node 3 of 6. No stalls. You also check the **Org Chart** and see all Hub tokens are healthy.
+You press the **CMD** button on your Touch Bar (or Activity Bar) to open the **Command Center**. You see the assigned agent is running smoothly on Node 3 of 6. No stalls. You also check the **Org Chart** and see all Hub tokens are healthy.
 
 ### Reviewing a PR
-Jules finishes. The story card turns amber and shows a PR link. You click it, opening the **Review** view. You read through the diff, confirm the Acceptance Criteria are met, and click merge.
+The agent finishes. The story card turns amber and shows a PR link. You click it, opening the **Review** view. You read through the diff, confirm the Acceptance Criteria are met, and click merge.
 
 ### Sprint Retrospective
 At the end of the sprint, you open the **Reporter** to review the total token cost. You then visit the **Memory** view to replay an episode where an agent got stuck, helping you refine the `AGENTS.md` instructions for next time.

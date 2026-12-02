@@ -152,7 +152,7 @@ At least 4 separate Zustand stores. `useLayoutStore` alone is 501 lines managing
 ### I1. **[HIGH] Provider Registry is a Stub**
 `copernicus/electron/llm/provider-registry.ts:2`:
 ```typescript
-// STUB: Full implementation delivered by Jules
+// STUB: Full implementation was not delivered
 ```
 
 ### I2. **[HIGH] Orchestration API Not Wired**
@@ -171,7 +171,7 @@ At least 4 separate Zustand stores. `useLayoutStore` alone is 501 lines managing
 One-off fix scripts and artifacts loose in the repo root:
 - `fix_inputs.js`, `fix_inputs_2.js`, `fix_expertise.js`
 - `merge393.sh`, `merge395.sh`, `push-and-dispatch-729-732.sh`
-- `verify.py`, `test_check.ts`, `jules.db`, `test-pw2.log`
+- `verify.py`, `test_check.ts`, `test-pw2.log`
 
 ### I5. **[MEDIUM] 18 `as any` Escapes in Production Code**
 Across `mlx-provider.ts`, `touch-bar.ts`, `codebase-indexer.ts`, `stories.ts`, `pty-manager.ts`, `auth-manager.ts`, `main.ts`, `config-loader.ts`, `SecurityScorer.ts`, etc.
@@ -259,9 +259,9 @@ Inline handlers in `main.ts:269-430` bypass the canonical `register-all-handlers
 | # | Story | AC | Priority | Effort |
 |---|-------|----|----------|--------|
 | 12 | **Delete `copernicus/backend/` entirely** | Remove the duplicate backend directory. Update any imports or Makefile targets pointing to it. Verify `make dev` and `make test` still pass. | HIGH | S |
-| 13 | **Archive root-level debris** | Move `fix_inputs.js`, `fix_inputs_2.js`, `fix_expertise.js`, `merge393.sh`, `merge395.sh`, `push-and-dispatch-729-732.sh`, `verify.py`, `test_check.ts` into `docs/archive/debris_2026_06_17/`. Delete `jules.db` (0 bytes) and `test-pw2.log`. | MEDIUM | S |
+| 13 | **Archive root-level debris** | Move `fix_inputs.js`, `fix_inputs_2.js`, `fix_expertise.js`, `merge393.sh`, `merge395.sh`, `push-and-dispatch-729-732.sh`, `verify.py`, `test_check.ts` into `docs/archive/debris_2026_06_17/`. Delete `test-pw2.log`. | MEDIUM | S |
 | 14 | **Delete `dev_orchestrator/` abandoned worktrees** | Remove the entire `dev_orchestrator/` directory (11 stale worktrees with fix scripts). If any scripts are still useful, extract to `scripts/utils/` first. | MEDIUM | S |
-| 15 | **Add `.gitignore` entries for editor rot** | Add entries for: `*.pyc`, `__pycache__/`, `.ruff_cache/`, `.pytest_cache/`, `.DS_Store`, `jules.db`, `*.log` at repo root. | MEDIUM | S |
+| 15 | **Add `.gitignore` entries for editor rot** | Add entries for: `*.pyc`, `__pycache__/`, `.ruff_cache/`, `.pytest_cache/`, `.DS_Store`, `*.log` at repo root. | MEDIUM | S |
 | 16 | **Clean up `docs/` structure** | Archive `docs/sessions/` (historical session logs), consolidate `docs/archive/` subdirectories, remove empty/placeholder files. Add a `docs/README.md` index. | MEDIUM | M |
 | 17 | **Wire or remove TODO-stubbed API endpoints** | Either implement `orchestration.py` and `docs.py` TODO items, or mark them as `501 Not Implemented` with a doc comment and track as separate stories in BACKLOG. | MEDIUM | S |
 | 18 | **Replace `Math.random()` IDs with `crypto.randomUUID()`** | All ID generation uses `crypto.randomUUID()` or a monotonic counter, never `Math.random()`. | LOW | S |

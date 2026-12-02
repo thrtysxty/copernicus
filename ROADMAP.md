@@ -22,7 +22,6 @@ The foundation for agent governance: token-based authority, role contracts, and 
 | 641 | User-as-agent / Kanban sync | COMPLETE |
 | 642 | Token health monitoring and loop operator | COMPLETE |
 | 643 | Data-driven model selection at mint | COMPLETE |
-| 644 | Jules adapter | COMPLETE |
 | 645 | CCR adapter | COMPLETE |
 | 646 | Org chart UI | COMPLETE |
 | 647 | Hub ledger view | COMPLETE |

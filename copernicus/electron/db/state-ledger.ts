@@ -9,7 +9,7 @@ import type {
   Intent, EventLog, MemoryFragment, SharedAsset,
   StoryRecord, KanbanColumnRecord, ProjectRecord,
   TestRunRecord, ModelCallRecord, ModelCallStats,
-  JulesSession, WorkflowWave
+  WorkflowWave
 } from './types';
 
 import * as storyQueries from './queries/stories';
@@ -21,7 +21,6 @@ import * as templateQueries from './queries/templates';
 import * as txQueries from './queries/transactions';
 import * as projectQueries from './queries/projects';
 import * as testQueries from './queries/tests';
-import * as julesQueries from './queries/jules';
 import * as retroQueries from './queries/retros';
 import * as analyticsQueries from './queries/analytics';
 import * as miscQueries from './queries/misc';
@@ -40,7 +39,7 @@ export type {
   Intent, EventLog, MemoryFragment, SharedAsset,
   StoryRecord, KanbanColumnRecord, ProjectRecord,
   TestRunRecord, ModelCallRecord, ModelCallStats,
-  JulesSession, WorkflowWave
+  WorkflowWave
 } from './types';
 
 export class StateLedger {
@@ -67,7 +66,6 @@ export class StateLedger {
     this.db.exec(SCHEMA.project_memory);
     this.db.exec(SCHEMA.stories);
     migrationQueries.migrateStories(this.db);
-    this.db.exec(SCHEMA.jules_sessions);
     this.db.exec(SCHEMA.review_sessions);
     this.db.exec(SCHEMA.test_runs);
     this.db.exec(SCHEMA.model_calls);
@@ -213,15 +211,6 @@ export class StateLedger {
   }
   queryModelPerformanceSprint(since: number): object[] {
     return modelQueries.queryModelPerformanceSprint(this.db, since);
-  }
-  upsertJulesSession(s: JulesSession): void {
-    julesQueries.upsertJulesSession(this.db, s);
-  }
-  getJulesSessionsByStory(story_id: string): JulesSession[] {
-    return julesQueries.getJulesSessionsByStory(this.db, story_id);
-  }
-  listJulesSessions(status?: string): JulesSession[] {
-    return julesQueries.listJulesSessions(this.db, status);
   }
   upsertStory(s: Omit<StoryRecord, 'updated_at' | 'last_synced_at'>): void {
     storyQueries.upsertStory(this.db, s as StoryRecord);

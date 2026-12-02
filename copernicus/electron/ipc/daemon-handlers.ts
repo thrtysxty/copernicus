@@ -14,29 +14,16 @@ function getDaemonScriptPath(): string {
 function isDaemonRegistered(): boolean {
   try {
     if (process.platform === 'darwin') {
-      // Check for Jules daemon
-      const julesPlist = path.join(app.getPath('home'), 'Library', 'LaunchAgents', 'com.copernicus.jules-daemon.plist')
-      if (fs.existsSync(julesPlist)) return true
       // Check for MCP Hub daemon
       const mcpHubPlist = path.join(app.getPath('home'), 'Library', 'LaunchAgents', 'com.copernicus.mcp-hub.plist')
       if (fs.existsSync(mcpHubPlist)) return true
     } else if (process.platform === 'linux') {
-      // Check for Jules daemon
-      try {
-        execFileSync('systemctl', ['--user', 'is-enabled', 'jules-daemon'], { stdio: 'ignore' })
-        return true
-      } catch (e) { /* ignore */ }
       // Check for MCP Hub daemon
       try {
         execFileSync('systemctl', ['--user', 'is-enabled', 'copernicus-mcp-hub'], { stdio: 'ignore' })
         return true
       } catch (e) { /* ignore */ }
     } else if (process.platform === 'win32') {
-      // Check for Jules daemon
-      try {
-        execFileSync('powershell.exe', ['-Command', 'Get-ScheduledTask -TaskName CopernicusJulesDaemon -ErrorAction Stop'], { stdio: 'ignore' })
-        return true
-      } catch (e) { /* ignore */ }
       // Check for MCP Hub daemon
       try {
         execFileSync('powershell.exe', ['-Command', 'Get-ScheduledTask -TaskName CopernicusMCPHub -ErrorAction Stop'], { stdio: 'ignore' })

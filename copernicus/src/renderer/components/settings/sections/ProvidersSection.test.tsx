@@ -68,7 +68,6 @@ describe('ProvidersSection', () => {
     expect(screen.getByText('openai')).toBeInTheDocument()
     expect(screen.getByText('google')).toBeInTheDocument()
     expect(screen.getByText('github')).toBeInTheDocument()
-    expect(screen.getByText('jules')).toBeInTheDocument()
     expect(screen.getByText('stitch')).toBeInTheDocument()
     expect(screen.getByText('tavily')).toBeInTheDocument()
   })

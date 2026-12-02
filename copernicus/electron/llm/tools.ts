@@ -122,7 +122,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     name: 'dispatch_agent',
-    description: 'Dispatch a story to a specialist agent for implementation. Routes to Jules (GitHub PR automation) or the local Ollama agent gateway.',
+    description: 'Dispatch a story to a specialist agent for implementation. Routes to the local Ollama agent gateway.',
     parameters: {
       type: 'object',
       properties: {
@@ -133,7 +133,7 @@ export const TOOLS: ToolDefinition[] = [
         provider: {
           type: 'string',
           description: 'Target agent provider',
-          enum: ['jules', 'ollama-cloud', 'ollama-local']
+          enum: ['ollama-cloud', 'ollama-local']
         }
       },
       required: ['storyId', 'provider']
@@ -247,10 +247,6 @@ export class ToolExecutor {
     if (!storyId || !provider) return 'Error: storyId and provider are required'
     const rootPath = fsManager.getRootPath()
     if (!rootPath) return 'Error: no project root set'
-
-    if (provider === 'jules') {
-      return `To dispatch ${storyId} to Jules: open the Kanban board, find the story card, and click the "→ Jules" button. Jules will create a PR automatically.`
-    }
 
     return `Use appropriate dispatch scripts to dispatch story ${storyId} via ${provider}. Run from the project root.`
   }

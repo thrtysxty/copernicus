@@ -26,7 +26,6 @@ const DEFAULT_CONFIG = {
   },
   package_allowlist: [
     '@modelcontextprotocol/sdk',
-    '@google/jules-sdk',
     '@google/stitch-sdk',
     '@google/generative-ai',
     '@openrouter/sdk'

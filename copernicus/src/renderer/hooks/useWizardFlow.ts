@@ -31,7 +31,6 @@ export interface WizardState {
   deepinfraKey: string;
   tavilyKey: string;
   context7Key: string;
-  julesKey: string;
   stitchKey: string;
   githubUser: { login: string; avatar_url: string } | null;
   githubMethod: 'cli' | 'apikey' | null;
@@ -67,7 +66,6 @@ export function useWizardFlow(onComplete: (path: string) => void) {
     deepinfraKey: '',
     tavilyKey: '',
     context7Key: '',
-    julesKey: '',
     stitchKey: '',
     githubUser: null,
     githubMethod: null,
@@ -119,7 +117,6 @@ export function useWizardFlow(onComplete: (path: string) => void) {
           if (p.provider === 'deepinfra') updates.deepinfraKey = 'saved';
           if (p.provider === 'tavily') updates.tavilyKey = 'saved';
           if (p.provider === 'context7') updates.context7Key = 'saved';
-          if (p.provider === 'jules') updates.julesKey = 'saved';
           if (p.provider === 'stitch') updates.stitchKey = 'saved';
           if (p.provider === 'github') {
             if (p.source !== 'none' && p.type !== 'none') {
@@ -347,7 +344,6 @@ export function useWizardFlow(onComplete: (path: string) => void) {
       deepinfra: state.deepinfraKey,
       tavily: state.tavilyKey,
       context7: state.context7Key,
-      jules: state.julesKey,
       stitch: state.stitchKey,
     };
 

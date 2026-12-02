@@ -32,7 +32,7 @@
 | 20 | **SecurityManager + GitGuard** | Security | ⚠️ Partial | `security_audit.py` exists — no UI demo |
 | 21 | **MLX Apple Silicon Inference** | Platform | ⚠️ Untested | No screenshot, no e2e test |
 | 22 | **IPC Envelope (type-safe)** | Architecture | ✅ Proven | `IpcResult<T>` throughout, zero TS errors |
-| 23 | **Worktree Isolation (Jules)** | Architecture | ⚠️ Untested | `WorktreeManager.ts` — no UI demo |
+| 23 | **Worktree Isolation** | Architecture | ⚠️ Untested | `WorktreeManager.ts` — no UI demo |
 | 24 | **Core Loop: Plan → Delegate → Review** | Narrative | ⚠️ Partial | Individual pieces proven — no end-to-end flow |
 
 ---

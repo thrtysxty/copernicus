@@ -18,13 +18,11 @@ graph TD
 
     subgraph Data Stores
         DB_COPER(SQLite: copernicus.db)
-        DB_JULES(SQLite: jules.db)
     end
 
     subgraph Agentic Systems
         WF_ENGINE(Workflow Engine)
         AGENT_DISP(Agent Dispatch Layer)
-        JULES_CLI(Jules CLI)
         GEMINI_CLI(Gemini CLI)
         MCP(MCP Hub)
     end
@@ -35,10 +33,8 @@ graph TD
     E_MAIN --- MCP
 
     FLASK_BACK --- DB_COPER
-    FLASK_BACK --- DB_JULES
 
     WF_ENGINE --- DB_COPER
-    AGENT_DISP --- JULES_CLI
     AGENT_DISP --- GEMINI_CLI
     AGENT_DISP --- MCP
 
@@ -69,9 +65,6 @@ Copernicus primarily uses SQLite databases for persistent storage, located in th
     *   `context_snapshots`: Stores snapshots of agent context for session continuity.
     *   `project_memory`: Stores learnings and insights extracted from retrospectives.
     *   ... (other application-specific tables)
--   **`jules.db`**: Manages Jules agent session information.
-    *   `jules_sessions`: Stores details about active and completed Jules sessions.
-    *   `review_state`: Tracks the review status of Jules-generated PRs.
 
 **Platform Data Directory Paths**:
 -   **macOS**: `~/Library/Application Support/copernicus/`
@@ -88,7 +81,6 @@ Copernicus manages several processes to provide its full functionality:
     *   **OTel Sidecar**: An OpenTelemetry sidecar process for application performance monitoring and tracing.
     *   **Workflow Engine**: Initiated to manage and execute agentic workflows.
 -   **Persistent Services (Post-524/525/527)**: Following recent architectural enhancements, several services are designed to run persistently as background services (e.g., via `launchd` on macOS or `systemd` on Linux), even if the Electron application is closed:
-    *   **`jules-daemon`**: (from `scripts/jules_daemon.py`) Polls for active Jules sessions, reviews PRs, and handles auto-merges.
     *   **Flask Backend**: Provides the core API for agent orchestration, data management, and integration with external services.
     *   **MCP Hub**: The Codebase Memory Platform hub, providing semantic search and code intelligence.
 -   **On Quit**: The Electron main and renderer processes, along with any directly managed child processes (like the OTel sidecar), will terminate. Persistent services (daemon, Flask, MCP hub) will continue to run in the background.
@@ -99,9 +91,7 @@ Copernicus leverages different agent dispatch mechanisms based on the nature of 
 
 | Agent | Task Type | Key Characteristics | Usage Scenario |
 | :---- | :-------- | :------------------ | :------------- |
-| **Jules** | TypeScript/React single-concern stories | Asynchronous, generates a GitHub PR for review. | Implementing specific UI features, bug fixes in frontend code. |
 | **Gemini** | Python/shell/docs stories, multi-file refactors | Synchronous PTY session, direct file system access, background "yolo" mode. | Developing backend features, writing documentation, shell scripting, complex multi-file changes. |
 
-**When to use each**:
--   **Use Jules** for isolated frontend or TypeScript-heavy tasks that benefit from a PR-based review cycle.
+**When to use Gemini**:
 -   **Use Gemini** for backend Python development, shell script creation, documentation updates, or larger refactoring efforts that require direct, real-time interaction and immediate file system modifications.

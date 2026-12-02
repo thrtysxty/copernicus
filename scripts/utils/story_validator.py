@@ -177,11 +177,11 @@ class StoryValidator:
         # Regex to find PascalCase identifiers that look like type names
         type_candidates = set(re.findall(r'\b[A-Z][a-zA-Z0-9]*(?:<.*?>)?\b', ac_content))
         
-        # Filter out common words that are not types (e.g., "macOS", "Linux", "Windows", "Jules", "Task")
+        # Filter out common words that are not types (e.g., "macOS", "Linux", "Windows", "Task")
         # This list could be expanded.
         non_type_words = {
             # Platform / tool names (existing)
-            "MacOS", "Linux", "Windows", "Jules", "Task", "GUI", "IPC", "CI",
+            "MacOS", "Linux", "Windows", "Task", "GUI", "IPC", "CI",
             "CD", "API", "UAC", "DMG", "NSIS", "AppImage", "Electron", "Pythonw",
             # English prose words that commonly appear in ACs
             "Apple", "Silicon", "Native", "Provider", "Running", "Active",

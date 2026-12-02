@@ -10,10 +10,9 @@
 ## Role Boundaries
 - Plan → Delegate → Review
 - Do not implement inline when a story can be dispatched
-- Use the cloud agent or Jules for single-concern TS/React stories.
+- Use the cloud agent for single-concern TS/React stories.
 
 ## Dispatch Protocol
-- Run `bash scripts/jules_assign.sh docs/stories/story_NNN_*.md` for isolated TS/React stories.
 - Run `gemini -p "$(cat /tmp/prompt.md)" --approval-mode yolo` from a worktree for multi-file implementations.
 
 ## Completion Protocol

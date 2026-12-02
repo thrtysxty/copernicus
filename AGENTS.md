@@ -1,12 +1,11 @@
 # AGENTS.md — COPERNICUS IDE
 **Read this entire file before writing a single line of code.**
-**Jules: this file is your primary contract. Deviating from it causes PR rejection.**
 
 ---
 
 ## AI-Assisted Workflow & Public Preamble
 
-**What this is** — Copernicus uses AI agents (Claude, Jules, CCR) as development contributors on a structured sprint system. Not vibe-coding. Structured PM principles.
+**What this is** — Copernicus uses AI agents (Claude, Gemini, CCR) as development contributors on a structured sprint system. Not vibe-coding. Structured PM principles.
 
 **How agents are used** — Stories define scope and acceptance criteria. Agents implement. The daemon monitors sessions. Claude reviews diffs against ACs before merge. Human approval is the final gate on every PR.
 
@@ -210,8 +209,8 @@ cd copernicus && npm run build
 cd copernicus && npm test
 ```
 
-**NEVER run `npm run dev` or `electron .` in a Jules task** — long-running
-processes cause Jules tasks to time out. Type-check is sufficient for verification.
+**NEVER run `npm run dev` or `electron .` in an automated task** — long-running
+processes can cause tasks to time out. Type-check is sufficient for verification.
 
 ---
 
@@ -301,7 +300,6 @@ browser:launch      browser:navigate    browser:screenshot
 browser:click       browser:fill        browser:evaluate
 browser:close       canvas:execute-js   canvas:send-input
 app:workspace-changed  app:get-user-guide  app:open-external
-jules:dispatch      jules:session-status jules:list-sessions
 gemini:spawn        gemini:send-prompt   gemini:close
 gemini:status
 ```
@@ -568,38 +566,6 @@ result.data?.forEach(...)  // ← correct
 
 ---
 
-## Jules Review Protocol (Gemini — how to apply a completed Jules session)
-
-When Claude dispatches you to review a Jules session, follow these exact steps:
-
-```bash
-# 1. Extract session ID from the jules.google.com URL
-#    e.g. https://jules.google.com/session/15402831178179457511 → ID = 15402831178179457511
-
-# 2. Apply the Jules patch to the current working tree
-jules remote pull --session <SESSION_ID> --apply
-
-# 3. Verify type safety
-cd copernicus && npx tsc --noEmit
-# Fix any Jules-introduced type errors before committing.
-
-# 4. Verify ACs — read the story file and confirm each AC is implemented
-
-# 5. Commit (only after zero tsc errors + ACs met)
-git add -A
-git commit -m "feat(story-NNN): <short description>"
-
-# 6. Move story to completed and regen backlog
-mv docs/stories/story_NNN_*.md docs/stories/completed/
-git add -A && git commit -m "docs: move story NNN to completed"
-python3 scripts/utils/generate_backlog.py
-git add BACKLOG.md && git commit -m "docs: regen backlog"
-```
-
-**Never push.** Never skip the tsc check. Fix all type errors before committing.
-
----
-
 ## Pre-PR Checklist
 
 Run ALL of these before submitting your pull request:
@@ -657,7 +623,7 @@ The COPERNICUS platform uses a dynamic model selection strategy to optimize for 
 
 **Status:** APPROVED FOR IMPLEMENTATION
 **Priority:** P1
-**Assigned To:** Jules
+**Assigned To:** Gemini
 **Blocked By:** NNN (or —)
 **Blocks:** NNN (or —)
 ```
@@ -669,8 +635,8 @@ The Kanban board updates status via IPC on card move.
 
 ## Environment Setup Notes
 
-- **Jules env snapshot:** `cd copernicus && npm install && npx tsc --noEmit`
-- **Node version:** use whatever is default in the Jules environment
+- **Environment snapshot:** `cd copernicus && npm install && npx tsc --noEmit`
+- **Node version:** use the environment default
 - **electron-rebuild** not needed — no native addons beyond `better-sqlite3`
   (which ships with prebuilt binaries)
 

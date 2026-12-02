@@ -69,9 +69,8 @@ Source of truth: `copernicus/electron/preload.ts`
 `diagnostics:run-tsc` `diagnostics:get-all`
 `diag:run` `diag:run-eslint` `diag:run-ruff` `diag:run-audit` `diag:get-all`
 
-### Agents (Gemini / Jules)
+### Agents (Gemini)
 `gemini:spawn` `gemini:send-prompt` `gemini:close` `gemini:status`
-`jules:dispatch-session` `jules:list-sessions` `jules:story-sessions` `jules:retry-session`
 `agent:delegate` `agent:forward` `agent:patch-apply` `agent:patch-reverse` `agent:send-code-stream`
 
 ### Codebase / Search
@@ -144,7 +143,6 @@ Source of truth: `copernicus/electron/preload.ts`
 `app:workspace-changed`
 `canvas:show-url` `canvas:render`
 `ledger:stats-update`
-`jules:session-update`
 `gemini:output`
 `lsp:diagnostics-update`
 `command:telemetry-update`

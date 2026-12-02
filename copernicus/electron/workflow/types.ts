@@ -45,7 +45,7 @@ export interface AgentNodeData {
 export interface ToolNodeData {
   variant: 'shell-command' | 'makefile-run' | 'file-read' | 'file-write'
          | 'story-update' | 'log-event' | 'send-chat' | 'notify' | 'screenshot' | 'browser-action'
-         | 'jules-watch' | 'github-fetch-diff' | 'github-post-comment' | 'kanban-flag-card'
+         | 'github-fetch-diff' | 'github-post-comment' | 'kanban-flag-card'
          | 'db-query' | 'memory-write' | 'agents-md-append';
   command?: string;       // shell-command, makefile-run
   filePath?: string;      // file-read, file-write

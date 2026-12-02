@@ -111,7 +111,7 @@ Completed stories: `docs/stories/completed/` (45 files)
 
 ## INDUSTRIAL PIPELINE
 
-Jules follows this pipeline for every story:
+Agents follow this pipeline for every story:
 1. **Read** the story file in `docs/stories/` — ALL acceptance criteria are mandatory
 2. **Read** all referenced existing files before writing anything
 3. **Implement** — one file at a time, smallest change that satisfies the AC

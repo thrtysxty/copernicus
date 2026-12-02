@@ -18,7 +18,7 @@ This audit identifies gaps between current documentation and Phase 6 reality. Th
 ### README.md — Overall Status: GOOD with MINOR gaps
 
 **What's Current:**
-- Apple Silicon MLX section present and accurate (added by Jules, story 652b) ✅
+- Apple Silicon MLX section present and accurate (story 652b) ✅
 - CCR dispatch model documented ✅
 - Provider registry includes Anthropic, OpenRouter, Ollama, MLX ✅
 - Phase 6 roadmap table present (stories 634-648) ✅
@@ -45,7 +45,6 @@ docs/reference/TECHNICAL_BIBLE.md — Status: NEEDS UPDATES
 
 | Section | Gap | Priority | Proposed Fix |
 |---------|-----|----------|--------------|
-| §8.4 Dispatch Deduplication | Mentions `jules_sessions` table but doesn't reference Hub token deduplication | LOW | Add cross-reference to Hub token schema |
 | §8.6 Dynamic Model Selection | Mentions Ollama tool shim; CCR is now primary dispatch | MEDIUM | Update to describe CCR dispatch pattern |
 | §21 Dogfooding Harness | Review gate script exists but `ipc-lint.sh` command incomplete | LOW | Verify `make ipc-lint` still works or update |
 | Missing Section | No Agent Hub token schema documentation | MEDIUM | Add §22: Hub Token Schema reference |
@@ -60,7 +59,6 @@ ndocs/reference/UX_BIBLE.md — Status: MOSTLY CURRENT
 - VT block selection pattern documented ✅
 - Panel system (Spotlight, Flip) accurate ✅
 - Kanban 9 lanes correct ✅
-- Story card anatomy with Jules badge accurate ✅
 
 **Gaps Found:**
 

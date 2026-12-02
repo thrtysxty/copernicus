@@ -14,7 +14,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Workflow engine with state machine, role-based agent dispatch, and worktree isolation
 - Episodic memory with time-decay scoring and importance weighting
 - Context management with RAG injection, budget-aware truncation, and hybrid retrieval
-- Jules integration with async PR agent, deduplication, and monitoring
 - CapEx analytics with composite scoring
 - Extension system with trust store and capability enforcement
 - Security layer: path traversal protection, env sanitization, pattern detection, HMAC verification

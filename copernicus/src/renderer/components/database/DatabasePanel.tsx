@@ -1,5 +1,4 @@
 // Story 631: GenAI Toolbox — Database MCP for Agent Intelligence
-// Implementation provided by Jules
 import { useState } from 'react'
 import { Play, Database, Table as TableIcon } from 'lucide-react'
 import { useIpcError } from '../../hooks/useIpcError'

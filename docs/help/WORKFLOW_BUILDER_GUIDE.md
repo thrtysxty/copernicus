@@ -103,11 +103,8 @@ Click **Run** in the toolbar or press `R` with the canvas focused. Watch nodes h
 
 Access templates from the toolbar dropdown "Templates".
 
-### Jules PR Manager
-Polls Jules sessions, reviews PRs with an Agent node, and merges on APPROVE. The reference implementation for the review gate pattern.
-
 ### Story Implementation Pipeline
-Trigger → Agent (plan) → Decision (plan approved?) → Tool (dispatch to Jules/Gemini) → Agent (review diff). Full story lifecycle in one workflow.
+Trigger → Agent (plan) → Decision (plan approved?) → Tool (dispatch to Gemini) → Agent (review diff). Full story lifecycle in one workflow.
 
 ### Code Review Gate
 Agent reads a diff from `{{__lastOutput}}`, classifies it as APPROVE / REQUEST_CHANGES / BLOCK, and routes accordingly. Drop this into any pipeline that needs a quality gate.

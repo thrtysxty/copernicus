@@ -7,8 +7,8 @@ import { createClient } from '@libsql/client';
 import os from 'os';
 import path from 'node:path';
 
-const _getJulesClient = () =>
-  createClient({ url: 'file:' + path.join(app.getPath('userData'), 'jules.db') });
+const _getHubClient = () =>
+  createClient({ url: 'file:' + path.join(app.getPath('userData'), 'hub.db') });
 
 async function _ensureHubTables(client: ReturnType<typeof createClient>) {
   await client.executeMultiple(`
@@ -40,7 +40,7 @@ async function _ensureHubTables(client: ReturnType<typeof createClient>) {
 export function registerHubHandlers() {
   ipcMain.handle('hub:get-proposals', (_event, { state }: { state?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL' } = {}) =>
     handleIpc('hub:get-proposals', [{ state }], async () => {
-      const client = _getJulesClient();
+      const client = _getHubClient();
       await _ensureHubTables(client);
       let query = 'SELECT * FROM hub_contract_proposals ORDER BY created_at DESC';
       const result = await client.execute({ sql: query, args: [] });
@@ -102,7 +102,7 @@ export function registerHubHandlers() {
 
   ipcMain.handle('hub:get-events', (_event, { limit, offset, event_types }: { limit: number; offset: number; event_types?: string[] }) =>
     handleIpc('hub:get-events', [{ limit, offset, event_types }], async () => {
-      const client = _getJulesClient();
+      const client = _getHubClient();
       await _ensureHubTables(client);
       let query = 'SELECT * FROM hub_events';
       let countQuery = 'SELECT COUNT(*) as count FROM hub_events';
@@ -133,7 +133,7 @@ export function registerHubHandlers() {
 
   ipcMain.handle('hub:get-attribution', (_event, { limit, offset = 0, surface, story_id }: { limit: number; offset?: number; surface?: string; story_id?: string }) =>
     handleIpc('hub:get-attribution', [{ limit, offset, surface, story_id }], async () => {
-      const client = _getJulesClient();
+      const client = _getHubClient();
       await _ensureHubTables(client);
       let query = 'SELECT * FROM hub_attribution';
       let countQuery = 'SELECT COUNT(*) as count FROM hub_attribution';
@@ -172,7 +172,7 @@ export function registerHubHandlers() {
 
   ipcMain.handle('hub:get-cost-summary', () =>
     handleIpc('hub:get-cost-summary', [], async () => {
-      const client = _getJulesClient();
+      const client = _getHubClient();
       await _ensureHubTables(client);
 
       const [tokensResult, eventsResult] = await Promise.all([

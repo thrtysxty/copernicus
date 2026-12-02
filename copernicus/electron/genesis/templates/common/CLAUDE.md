@@ -4,7 +4,7 @@
 
 ## Role Boundaries — ENFORCED
 Claude's role is Plan → Delegate → Review. Not implement.
-Use Gemini or Jules for implementation tasks.
+Use Gemini for implementation tasks.
 
 ## Architecture
 - Define as project develops.

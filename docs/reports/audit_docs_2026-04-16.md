@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-This audit assessed 6 core documentation files against Story 672 acceptance criteria. **27 gaps identified:** 11 HIGH priority, 12 MEDIUM priority, 4 LOW priority. Primary issues: port number inconsistencies, missing Agent Hub documentation, stale dispatch protocol references, and missing component documentation for shipped features.
+This audit assessed 6 core documentation files against Story 672 acceptance criteria. **26 gaps identified:** 11 HIGH priority, 12 MEDIUM priority, 3 LOW priority. Primary issues: port number inconsistencies, missing Agent Hub documentation, stale dispatch protocol references, and missing component documentation for shipped features.
 
 ---
 
@@ -50,8 +50,8 @@ This audit assessed 6 core documentation files against Story 672 acceptance crit
 
 ### GAP-004: Provider Registry Missing MLX Entry [MEDIUM]
 - **Line:** 51-62 (Provider Ecosystem table)
-- **Issue:** MLX native inference is in Apple Silicon section but NOT in the main Provider Ecosystem table. Should be first-class provider entry alongside Anthropic, OpenRouter, Ollama, Jules.
-- **AC Ref:** AC-1: "Provider registry section: Anthropic, OpenRouter, Ollama, MLX, Jules"
+- **Issue:** MLX native inference is in Apple Silicon section but NOT in the main Provider Ecosystem table. Should be first-class provider entry alongside Anthropic, OpenRouter, Ollama, and MLX.
+- **AC Ref:** AC-1: "Provider registry section: Anthropic, OpenRouter, Ollama, MLX"
 - **Proposed Fix:** Add MLX row to Provider Ecosystem table with model info and "Apple Silicon only" note.
 - **Scope:** 1 table row addition
 
@@ -89,17 +89,10 @@ This audit assessed 6 core documentation files against Story 672 acceptance crit
 
 ### GAP-009: Agent Roles Outdated [HIGH]
 - **Line:** 409-418 (Section 8.1 Roles table)
-- **Issue:** Roles table lists "Claude (Architect)", "Claude (Implementer)", "Gemini", "Jules" but does NOT reflect Hub org chart roles: **coder, reviewer, planner, sentinel**.
+- **Issue:** Roles table lists "Claude (Architect)", "Claude (Implementer)", and "Gemini" but does NOT reflect Hub org chart roles: **coder, reviewer, planner, sentinel**.
 - **AC Ref:** AC-4: "Agent roles section reflects Hub org chart"
 - **Proposed Fix:** Rewrite Section 8.1 to describe Hub roles (coder, reviewer, planner, sentinel) and their authority levels.
 - **Scope:** Table rewrite, ~15 lines
-
-### GAP-010: jules_assign.sh Pattern Stale [LOW]
-- **Line:** 617-618, 8.3 references
-- **Issue:** Still references `jules_assign.sh` dispatch pattern. While script exists, pattern is shifting to Hub adapters.
-- **AC Ref:** AC-4: "No references to dispatch_claude_ollama.sh or dispatch_gemini.sh"
-- **Proposed Fix:** Add note that `jules_assign.sh` is being migrated to JulesAdapter pattern; keep for backward compatibility.
-- **Scope:** 1 note addition
 
 ### GAP-011: Missing Token Schema Documentation [HIGH]
 - **Line:** N/A
@@ -265,7 +258,7 @@ This audit assessed 6 core documentation files against Story 672 acceptance crit
 |----------|-------|-----------|
 | HIGH | 11 | CLAUDE_CODE_ROUTER.md (4), TECHNICAL_BIBLE.md (3), README.md (2), PHASE6_AGENT_HUB.md (2) |
 | MEDIUM | 12 | UX_BIBLE.md (4), USER_WORKFLOW.md (4), README.md (3), PHASE6_AGENT_HUB.md (1) |
-| LOW | 4 | USER_WORKFLOW.md (2), README.md (1), UX_BIBLE.md (1) |
+| LOW | 3 | USER_WORKFLOW.md (2), UX_BIBLE.md (1) |
 
 ---
 

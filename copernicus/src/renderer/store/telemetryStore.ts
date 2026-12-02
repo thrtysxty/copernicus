@@ -25,7 +25,6 @@ export const useTelemetryStore = create<TelemetryState>()((set) => ({
   agentTelemetry: {
     claude: { tokensIn: 0, tokensOut: 0, limit: 200000, cost: 0 },
     gemini: { tokensIn: 0, tokensOut: 0, limit: 1000000, cost: 0 },
-    jules: { tokensIn: 0, tokensOut: 0, limit: 128000, cost: 0 },
   },
 
   setTelemetry: (data) => set((state) => ({ ...state, ...data })),

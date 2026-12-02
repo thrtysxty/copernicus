@@ -222,10 +222,6 @@ vi.mock('./intel-handlers', () => ({
   registerIntelHandlers: vi.fn(),
 }))
 
-vi.mock('./jules-handlers', () => ({
-  registerJulesHandlers: vi.fn(),
-}))
-
 vi.mock('./notebooklm-handlers', () => ({
   register: vi.fn(),
 }))
@@ -301,16 +297,12 @@ describe('register-all-handlers', () => {
     llmService: {},
     lspManager: {},
     backendManager: {},
-    julesClient: {},
-    julesMonitor: {},
-    julesManager: {},
     layoutStore: { getTerminals: vi.fn(() => []) },
     applyAndVerifyPatch: vi.fn(),
     reversePatch: vi.fn(),
     runRAGBenchmark: vi.fn(),
     getPlaywright: vi.fn(),
     LOG_DIR: '/mock/logs',
-    dispatchJulesSession: vi.fn(),
     createTouchBar: vi.fn(),
     DEFAULT_TOUCH_BAR_CONFIG: {},
     githubManager: {},

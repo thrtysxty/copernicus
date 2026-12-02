@@ -313,26 +313,6 @@ export const AuthStep: React.FC<AuthStepProps> = ({ state, updateState, invoke }
           )}
         </div>
 
-        {/* Google Jules */}
-        <div className="bg-black/30 border border-copernicus-steel/20 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
-              {React.createElement(getProviderIcon('jules'), { size: 12 })}
-              {PROVIDER_METADATA['jules']?.displayName || 'Google Jules'}
-              <span className="text-[11px] bg-copernicus-phosphor/20 text-copernicus-phosphor px-1.5 rounded">Same CLI as Gemini</span>
-            </span>
-            {state.julesKey === 'saved' ? <span className="text-[11px] text-copernicus-phosphor font-bold uppercase">READY</span> : (state.googleKey === 'saved' || state.googleKey === 'oauth' || state.googleKey === 'cli') ? <span className="text-[11px] text-copernicus-phosphor font-bold uppercase">SAME ACCOUNT AS GEMINI — INHERITED</span> : null}
-          </div>
-          <input
-            type="password"
-            className="w-full bg-black/40 border border-copernicus-steel/30 rounded p-2 text-sm text-white outline-none focus:border-copernicus-phosphor transition-colors font-mono"
-            placeholder={state.julesKey === 'saved' ? 'CREDENTIALS ENCRYPTED' : ((state.googleKey === 'saved' || state.googleKey === 'oauth' || state.googleKey === 'cli') ? 'INHERITED FROM GEMINI' : 'Jules API Key')}
-            value={state.julesKey === 'saved' ? '' : (state.julesKey === 'inherited' ? '' : state.julesKey)}
-            onChange={(e) => updateState({ julesKey: e.target.value })}
-            disabled={state.googleKey === 'saved' || state.googleKey === 'oauth' || state.googleKey === 'cli'}
-          />
-        </div>
-
         {/* Google Stitch */}
         <div className="bg-black/30 border border-copernicus-steel/20 rounded p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-2">

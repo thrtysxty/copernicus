@@ -14,7 +14,7 @@ An **agentic development environment** where LLM agents work as peers on your en
 
 > "You write stories. Agents implement them. Copernicus tracks cost, quality, and velocity."
 
-Built with AI: Claude (architecture, orchestration, code review), Gemini (planning, architecture, orchestration), Jules (implementation across 30+ merged PRs), Devstral Small (code review).
+Built with AI: Claude (architecture, orchestration, code review), Gemini (planning, architecture, orchestration), Devstral Small (code review).
 
 ---
 
@@ -23,14 +23,14 @@ Built with AI: Claude (architecture, orchestration, code review), Gemini (planni
 ### 2.1 Electron Main (`copernicus/electron/`)
 - `agents/` — PTY session management
 - `db/` — `StateLedger` (model_calls, stories, project_memory, …) + migrations/queries
-- `ipc/` — 13+ modular handler files (app, auth, browser, capex, chat, daemon, db-mcp, debug, deps, diag, extension, file, genesis, git, hub, intel, jules, kb, llm, local-model, log, lsp, memory, mlx, model, notebooklm, openrouter, provider, project, replay, retro, search, security, stitch, story, telemetry-skills, terminal, test, wizard, workflow, worktree)
+- `ipc/` — 13+ modular handler files (app, auth, browser, capex, chat, daemon, db-mcp, debug, deps, diag, extension, file, genesis, git, hub, intel, kb, llm, local-model, log, lsp, memory, mlx, model, notebooklm, openrouter, provider, project, replay, retro, search, security, stitch, story, telemetry-skills, terminal, test, wizard, workflow, worktree)
 - `lsp/` — LSP manager (JSON-RPC 2.0, symbol caching, diagnostics)
 - `models/` — `ModelRegistry` (7 providers, cost tables, Ollama discovery)
 - `security/` — SecurityManager, PatternDetector, GitGuard, SandboxManager, PTY auditor, SecurityScorer, env-sanitizer
 - `workflow/` — WorkflowEngine, SnapshotManager, 5 node types, templates
 - `codebase-indexer.ts` — sqlite-vec, 768-dim embeddings, LSP-symbol chunking
 - `config.ts` — centralized service config with env overrides
-- Plus: genesis, github, intelligence, jules, kb, llm, local-model, memory, mlx, retro, skills, socket-manager, splash-preload, stories, telemetry, test-runner, touch-bar, utils, worktree, devtime-manager, extensions, backend-manager, browser-session, auth-manager
+- Plus: genesis, github, intelligence, kb, llm, local-model, memory, mlx, retro, skills, socket-manager, splash-preload, stories, telemetry, test-runner, touch-bar, utils, worktree, devtime-manager, extensions, backend-manager, browser-session, auth-manager
 
 ### 2.2 Renderer (`copernicus/src/renderer/`)
 - Components: browser, capex, chat, command, common, database, debug, Editor, effects, extensions, FileTree, genesis, git, github, hub, intelligence, kanban, kb, layout, memory, orchestrator, output, planning, project, providers, review, runtime, search, security, settings, skills, source-control, telemetry, Terminal, testing, wizard, workflow + `CapexModal/Sidebar/Status`, `CommandDeck`, `ErrorBoundary`
@@ -78,7 +78,7 @@ Blueprints registered in `backend/app.py`:
 
 ### 4.1 Core Loop — Plan → Delegate → Review
 - Architect writes acceptance criteria → implementer executes → reviewer verifies diff, runs tests/lint, approves/requests rework — all inside IDE.
-- Dispatch: Claude in-process (streaming); CCR (Python/shell/multi-file) via isolated git worktrees; Jules async via GitHub, daemon polls, runs review vs. story ACs, auto-merges only on explicit APPROVE.
+- Dispatch: Claude in-process (streaming); CCR (Python/shell/multi-file) via isolated git worktrees.
 
 ### 4.2 Workflow Engine
 - Visual SVG canvas; node types: `agent`, `tool`, `decision`, `trigger`, `flow`.

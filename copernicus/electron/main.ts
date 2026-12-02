@@ -2,7 +2,7 @@ import { config } from './config'
 import { app, BrowserWindow, ipcMain, session, globalShortcut, Menu, MenuItemConstructorOptions } from 'electron'
 
 import path from 'node:path'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import log from 'electron-log'
@@ -28,13 +28,9 @@ import { hybridRetriever } from './llm/hybrid-retrieval'
 import { initModelsCache } from './llm/models-cache'
 import { loadProvidersConfig } from './llm/config-loader'
 import { browserSession } from './browser-session'
-import { dispatchJulesSession } from './jules/dispatcher'
-import { julesMonitor } from './jules/monitor'
-import { julesManager } from './jules/jules-manager'
 import { lspManager } from './lsp/lsp-manager'
 import { backendManager } from './backend-manager'
 import { socketManager } from './socket-manager'
-import { JulesClient } from './jules/jules-client'
 import { applyAndVerifyPatch, reversePatch } from './utils/patch-manager'
 import { runRAGBenchmark } from './utils/rag-benchmark'
 import { addRecentProject } from './utils/recent-projects'
@@ -109,15 +105,6 @@ if (!app.isPackaged) {
 }
 
 const authManager = new AuthManager()
-const julesClient = new JulesClient(authManager.getApiKey('jules') ?? '')
-julesMonitor.setClient(julesClient)
-
-ipcMain.on('auth:key-changed', (_e, { provider, key }) => {
-  if (provider === 'jules') {
-    julesClient.reinit(key)
-    julesMonitor.setClient(julesClient)
-  }
-})
 
 const githubManager = new GithubManager(authManager)
 const modelRegistry = new ModelRegistry()
@@ -159,7 +146,7 @@ function createWindow() {
     }
   });
 
-  storiesManager.setWindow(win); julesMonitor.setWindow(win); lspManager.setWindow(win); 
+  storiesManager.setWindow(win); lspManager.setWindow(win); 
   if (process.platform === 'darwin') {
     const tbConfig = { ...DEFAULT_TOUCH_BAR_CONFIG, ...(settingsStore.getAll()?.touchBar as any ?? {}) }
     touchBarCleanup = createTouchBar(win, tbConfig)
@@ -171,36 +158,6 @@ function createWindow() {
 
   win.webContents.on('did-finish-load', () => {
     win?.webContents.send('main-process-message', (new Date).toLocaleString())
-    julesMonitor.resumeWatching()
-
-    // Story 524: prompt to register daemon on first packaged launch
-    if (app.isPackaged) {
-      let daemonRegistered = false
-      try {
-        if (process.platform === 'darwin') {
-          daemonRegistered = fs.existsSync(path.join(app.getPath('home'), 'Library', 'LaunchAgents', 'com.copernicus.jules-daemon.plist'))
-        } else if (process.platform === 'linux') {
-          try {
-            execFileSync('systemctl', ['--user', 'is-enabled', 'jules-daemon'], { stdio: 'ignore' })
-            daemonRegistered = true
-          } catch (e) {
-            log.warn('[Main] Failed to check jules-daemon status on linux:', e);
-          }
-        } else if (process.platform === 'win32') {
-          try {
-            execFileSync('powershell.exe', ['-Command', 'Get-ScheduledTask -TaskName CopernicusJulesDaemon -ErrorAction Stop'], { stdio: 'ignore' })
-            daemonRegistered = true
-          } catch (e) {
-            log.warn('[Main] Failed to check jules-daemon status on win32:', e);
-          }
-        }
-      } catch (e) {
-        log.warn('[Main] Error during daemon registration check:', e);
-      }
-      if (!daemonRegistered) {
-        setTimeout(() => win?.webContents.send('daemon:prompt-install'), 3000)
-      }
-    }
   })
   if (ipcCleanupFns) {
     win.webContents.on('did-start-loading', () => {
@@ -222,10 +179,10 @@ async function registerIpcHandlers() {
   const globalDeps = {
         authManager, githubManager, modelRegistry, settingsStore, storiesManager, devtimeManager,
         fsManager, workflowEngine, codebaseIndexer, hybridRetriever, browserSession, ptyManager,
-        socketManager, stateLedger, llmService, lspManager, backendManager, julesClient, julesMonitor, julesManager,
+        socketManager, stateLedger, llmService, lspManager, backendManager,
         applyAndVerifyPatch, reversePatch, runRAGBenchmark,
         getPlaywright: async () => await import('playwright-core'), // utility function not a manager
-        dispatchJulesSession, createTouchBar, DEFAULT_TOUCH_BAR_CONFIG,
+        createTouchBar, DEFAULT_TOUCH_BAR_CONFIG,
         isFirstRun, spawn, LOG_DIR
       }
 

@@ -41,7 +41,6 @@ The behavioral test runner that becomes the language-agnostic code contract in s
 
 ## AI contributors
 - **Claude (Anthropic)**: architecture, planning, code review throughout.
-- **Jules (Google)**: implementation across 30+ merged PRs.
 Named in commits, named here.
 
 ---
@@ -49,7 +48,7 @@ Named in commits, named here.
 ## obra/superpowers
 **https://github.com/obra/superpowers** — MIT
 
-The structured skills methodology that `superpowers` defines — brainstorming, planning, TDD enforcement, subagent-driven review, systematic debugging, git worktree isolation — is the direct ancestor of the skills system in `.claude/skills/`. The philosophy of injecting structured workflows into AI agents rather than leaving them to improvise is foundational to how Copernicus orchestrates Claude, Gemini, and Jules. The `SKILL.md` convention and the Plan → Delegate → Review loop both trace back here.
+The structured skills methodology that `superpowers` defines — brainstorming, planning, TDD enforcement, subagent-driven review, systematic debugging, git worktree isolation — is the direct ancestor of the skills system in `.claude/skills/`. The philosophy of injecting structured workflows into AI agents rather than leaving them to improvise is foundational to how Copernicus orchestrates Claude and Gemini. The `SKILL.md` convention and the Plan → Delegate → Review loop both trace back here.
 
 ---
 

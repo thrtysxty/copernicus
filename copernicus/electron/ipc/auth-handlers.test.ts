@@ -111,11 +111,6 @@ describe('auth-handlers', () => {
       llmService: {},
       lspManager: {},
       backendManager: {},
-      julesClient: {
-        reinit: vi.fn(),
-      },
-      julesMonitor: {},
-      julesManager: {},
       genesisRunner: {},
       layoutStore: {},
       applyAndVerifyPatch: vi.fn(),
@@ -123,7 +118,6 @@ describe('auth-handlers', () => {
       runRAGBenchmark: vi.fn(),
       getPlaywright: vi.fn(),
       LOG_DIR: '/mock/logs',
-      dispatchJulesSession: vi.fn(),
       createTouchBar: vi.fn(),
       DEFAULT_TOUCH_BAR_CONFIG: {},
       touchBarCleanup: { remove: vi.fn() },
@@ -224,15 +218,6 @@ describe('auth-handlers', () => {
       if (!handler) throw new Error('handler not registered: auth:status')
       await handler({})
       expect(mockDeps.authManager.getAuthStatus).toHaveBeenCalled()
-    })
-
-    it('auth:store-api-key stores key and reinitializes Jules client', async () => {
-      register(mockWin as any, mockDeps)
-      const handler = handlers['auth:store-api-key']!
-      if (!handler) throw new Error('handler not registered: auth:store-api-key')
-      await handler({}, 'jules', 'test-key', 'https://jules.example.com')
-      expect(mockDeps.authManager.storeApiKey).toHaveBeenCalledWith('jules', 'test-key', 'https://jules.example.com', 'apikey')
-      expect(mockDeps.julesClient.reinit).toHaveBeenCalledWith('test-key')
     })
 
     it('auth:revoke calls authManager.revokeApiKey', async () => {
@@ -468,13 +453,12 @@ describe('auth-handlers', () => {
       })
     })
 
-    it('github:set-target-repo sets target and updates Jules baseUrl', async () => {
+    it('github:set-target-repo sets target', async () => {
       register(mockWin as any, mockDeps)
       const handler = handlers['github:set-target-repo']!
       await handler({}, 'owner/repo')
 
       expect(mockDeps.settingsStore.set).toHaveBeenCalledWith('github:target-repo', 'owner/repo')
-      expect(mockDeps.authManager.setBaseUrl).toHaveBeenCalledWith('jules', 'owner/repo')
     })
 
     it('github:get-target-repo returns target repo', async () => {
