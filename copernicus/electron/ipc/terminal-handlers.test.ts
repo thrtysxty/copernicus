@@ -75,6 +75,8 @@ describe('terminal-handlers', () => {
     webContents: {
       send: vi.fn(),
     },
+    // terminal:spawn checks isDestroyed() before using the window.
+    isDestroyed: vi.fn(() => false),
   } as unknown as BrowserWindow
 
   beforeEach(async () => {
